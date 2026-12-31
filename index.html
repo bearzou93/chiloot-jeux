@@ -42,7 +42,7 @@ button{background:#fff;color:#0b4d24;border:0;padding:10px 18px;border-radius:99
 <script>
 const suits=[{s:'♠',c:'black'},{s:'♥',c:'red'},{s:'♦',c:'red'},{s:'♣',c:'black'}];
 const ranks=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-let stock=[],waste=[],found=[[],[],[],[]],tab=[[],[],[],[],[],[],[]],sel=null,moves=0;
+let stock=[],waste=[],found=[[],[],[],[]],tab=[[],[],[],[],[],[],[]],sel=null,moves=0,auto=false;
 function newGame(){
  let deck=[];
  suits.forEach((su,si)=>{for(let r=1;r<=13;r++)deck.push({r,si,up:false})});
@@ -61,6 +61,7 @@ function cardEl(c,onclick,ondbl){
 function render(msg){
  if(msg!==undefined)document.getElementById('msg').textContent=msg;
  document.getElementById('moves').textContent=moves;
+ if(!auto)setTimeout(checkAuto,60);
  let top=document.getElementById('top');top.innerHTML='';
  let s=document.createElement('div');s.className='slot';
  if(stock.length){let e=cardEl(stock[stock.length-1],draw);e.classList.add('topcard');s.appendChild(e)}
@@ -158,6 +159,31 @@ function autoFound(src){
  for(let i=0;i<4;i++)if(canFound(cards,i)){
    removeCards(src,1);found[i].push(cards[0]);sel=null;moves++;render('');return;
  }
+}
+ function checkAuto(){
+  if(auto||stock.length)return;
+  if(tab.flat().some(c=>!c.up))return;
+  if(!waste.length&&!tab.flat().length)return;
+  auto=true;
+  let timer=setInterval(()=>{
+    let moved=false;
+    let sources=[];
+    if(waste.length)sources.push({type:'waste',pile:0,index:waste.length-1});
+    tab.forEach((col,i)=>{if(col.length)sources.push({type:'tab',pile:i,index:col.length-1})});
+    for(let src of sources){
+      let cards=getCards(src);
+      for(let i=0;i<4;i++){
+        if(canFound(cards,i)){
+          removeCards(src,1);found[i].push(cards[0]);
+          sel=null;moves++;moved=true;break;
+        }
+      }
+      if(moved)break;
+    }
+    if(moved)render('🎉 Partie gagnée, on range les cartes...');
+    if(found.flat().length===52){clearInterval(timer);auto=false;render('🎉 Gagné ! Nouvelle partie ?')}
+    else if(!moved){clearInterval(timer);auto=false}
+  },140);
 }
 newGame();
 </script>
