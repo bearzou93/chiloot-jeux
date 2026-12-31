@@ -2,135 +2,162 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>Solitaire</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solitaire - Chiloot</title>
 <style>
-  body { font-family: Arial, sans-serif; background: #0b6e35; margin: 0; padding: 16px; color: white; }
-  h1 { margin: 0 0 12px; font-size: 24px; }
-  button { padding: 8px 14px; border: 0; border-radius: 8px; cursor: pointer; font-weight: bold; }
-  .row { display: flex; gap: 12px; margin-bottom: 22px; align-items: flex-start; }
-  .spacer { flex: 1; }
-  .slot { width: 82px; height: 116px; border: 2px dashed rgba(255,255,255,.55); border-radius: 10px; position: relative; flex: 0 0 82px; }
-  .slot::after { content: attr(data-label); position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; opacity: .55; }
-  .pile { width: 82px; min-height: 116px; position: relative; flex: 0 0 82px; }
-  .card { width: 82px; height: 116px; background: white; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.35); position: absolute; left: 0; cursor: pointer; user-select: none; box-sizing: border-box; padding: 6px; }
-  .card.red { color: #c62828; } .card.black { color: #111; }
-  .card.back { background: repeating-linear-gradient(45deg,#174ea6,#174ea6 8px,#0d2f66 8px,#0d2f66 16px); border: 4px solid white; }
-  .card.selected { outline: 4px solid #ffd54f; }
-  .corner { font-weight: bold; line-height: 1; font-size: 18px; }
-  .center { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46px; }
-  .bottom { position: absolute; right: 6px; bottom: 6px; transform: rotate(180deg); font-weight: bold; line-height: 1; font-size: 18px; }
-  #msg { min-height: 22px; font-weight: bold; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;background:radial-gradient(circle at top,#1a7a3c,#0b4d24);min-height:100vh;color:#fff;padding:14px}
+h1{text-align:center;font-size:30px;letter-spacing:1px}
+.sub{text-align:center;opacity:.85;margin:4px 0 14px}
+.bar{display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+button{background:#fff;color:#0b4d24;border:0;padding:10px 18px;border-radius:999px;font-weight:bold;cursor:pointer;font-size:15px}
+#msg{min-height:22px;text-align:center;font-weight:bold;margin-bottom:10px}
+.board{max-width:980px;margin:auto}
+.row{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:22px}
+.slot{aspect-ratio:5/7;border:2px dashed rgba(255,255,255,.45);border-radius:10px;position:relative}
+.slot .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;opacity:.5}
+.col{position:relative;min-height:120px}
+.card{position:absolute;left:0;width:100%;aspect-ratio:5/7;background:#fff;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.35);padding:6px;font-weight:bold;cursor:pointer;user-select:none}
+.card.red{color:#d21f2b}.card.black{color:#17202a}
+.card .big{font-size:clamp(22px,5vw,42px);text-align:center;margin-top:18%}
+.card .corner{font-size:clamp(13px,2.4vw,20px);line-height:1}
+.card.back{background:repeating-linear-gradient(45deg,#2456c8 0 8px,#1a3f96 8px 16px);border:4px solid #fff}
+.card.sel{outline:4px solid #ffd83d;transform:translateY(-6px)}
+.topcard{position:relative}
+@media(max-width:640px){.row{gap:5px}.card{padding:3px;border-radius:7px}}
 </style>
 </head>
 <body>
-<h1>Solitaire</h1>
-<p><button onclick="newGame()">Nouvelle partie</button> <span id="msg"></span></p>
+<h1>♠ SOLITAIRE ♥</h1>
+<div class="sub">Chiloot.com</div>
+<div class="bar">
+<button onclick="newGame()">Nouvelle partie</button>
+<span>Coups : <b id="moves">0</b></span>
+</div>
+<div id="msg">Clique sur la pioche pour retourner une carte.</div>
+<div class="board">
 <div class="row" id="top"></div>
 <div class="row" id="tableau"></div>
+</div>
 <script>
-const suits = ["♠","♥","♦","♣"];
-const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-let stock, waste, foundations, tableau, selected;
-
-function newGame() {
-  let deck = [];
-  suits.forEach((s, si) => ranks.forEach((r, ri) =>
-    deck.push({ suit: s, si, rank: r, n: ri + 1, red: si === 1 || si === 2, up: false })));
-  deck.sort(() => Math.random() - 0.5);
-  tableau = Array.from({length:7}, () => []);
-  for (let i = 0; i < 7; i++)
-    for (let j = 0; j <= i; j++) {
-      const c = deck.pop(); c.up = j === i; tableau[i].push(c);
-    }
-  stock = deck; waste = []; foundations = [[],[],[],[]]; selected = null;
-  document.getElementById("msg").textContent = "Clique la pioche, puis une carte, puis sa destination.";
-  render();
+const suits=[{s:'♠',c:'black'},{s:'♥',c:'red'},{s:'♦',c:'red'},{s:'♣',c:'black'}];
+const ranks=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+let stock=[],waste=[],found=[[],[],[],[]],tab=[[],[],[],[],[],[],[]],sel=null,moves=0;
+function newGame(){
+ let deck=[];
+ suits.forEach((su,si)=>{for(let r=1;r<=13;r++)deck.push({r,si,up:false})});
+ deck.sort(()=>Math.random()-.5);
+ tab=[[],[],[],[],[],[],[]];found=[[],[],[],[]];waste=[];sel=null;moves=0;
+ for(let i=0;i<7;i++)for(let j=0;j<=i;j++){let c=deck.pop();c.up=(j===i);tab[i].push(c)}
+ stock=deck;render('Clique sur la pioche pour retourner une carte.');
 }
-function cardEl(c, top, sel) {
-  const d = document.createElement("div");
-  d.className = "card " + (c.up ? (c.red ? "red" : "black") : "back") + (sel ? " selected" : "");
-  d.style.top = top + "px";
-  if (c.up) d.innerHTML = `<div class="corner">${c.rank}<br>${c.suit}</div><div class="center">${c.suit}</div><div class="bottom">${c.rank}<br>${c.suit}</div>`;
-  return d;
+function cardEl(c,onclick,ondbl){
+ let d=document.createElement('div');
+ d.className='card '+(c.up?suits[c.si].c:'back');
+ if(c.up)d.innerHTML='<div class="corner">'+ranks[c.r]+'<br>'+suits[c.si].s+'</div><div class="big">'+suits[c.si].s+'</div>';
+ d.onclick=onclick; if(ondbl)d.ondblclick=ondbl;
+ return d;
 }
-function render() {
-  const top = document.getElementById("top"); top.innerHTML = "";
-  const s = document.createElement("div"); s.className = "slot"; s.dataset.label = "↻";
-  if (stock.length) s.appendChild(cardEl(stock[stock.length-1], 0, false));
-  s.onclick = draw; top.appendChild(s);
-  const w = document.createElement("div"); w.className = "slot";
-  if (waste.length) {
-    const el = cardEl(waste[waste.length-1], 0, selected && selected.type === "waste");
-    el.onclick = e => { e.stopPropagation(); pick("waste", 0, waste.length - 1); };
-    el.ondblclick = () => tryFoundation("waste", 0);
-    w.appendChild(el);
-  }
-  top.appendChild(w);
-  const sp = document.createElement("div"); sp.className = "spacer"; top.appendChild(sp);
-  foundations.forEach((f, i) => {
-    const d = document.createElement("div"); d.className = "slot"; d.dataset.label = suits[i];
-    if (f.length) d.appendChild(cardEl(f[f.length-1], 0, false));
-    d.onclick = () => { if (selected) tryFoundation(selected.type, selected.pile); };
-    top.appendChild(d);
-  });
-  const tab = document.getElementById("tableau"); tab.innerHTML = "";
-  tableau.forEach((pile, i) => {
-    const d = document.createElement("div"); d.className = "pile";
-    d.style.height = (116 + Math.max(0, pile.length - 1) * 28) + "px";
-    if (!pile.length) { const e = document.createElement("div"); e.className = "slot"; d.appendChild(e); }
-    pile.forEach((c, j) => {
-      const sel = selected && selected.type === "tableau" && selected.pile === i && j >= selected.index;
-      const el = cardEl(c, j * 28, sel);
-      el.onclick = e => { e.stopPropagation(); c.up ? pick("tableau", i, j) : flip(i, j); };
-      el.ondblclick = () => { if (j === pile.length - 1) tryFoundation("tableau", i); };
-      d.appendChild(el);
-    });
-    d.onclick = () => moveToTableau(i);
-    tab.appendChild(d);
-  });
-  if (foundations.flat().length === 52) document.getElementById("msg").textContent = "Gagné ! 🎉";
+function render(msg){
+ if(msg!==undefined)document.getElementById('msg').textContent=msg;
+ document.getElementById('moves').textContent=moves;
+ let top=document.getElementById('top');top.innerHTML='';
+ let s=document.createElement('div');s.className='slot';
+ if(stock.length){let e=cardEl(stock[stock.length-1],draw);e.classList.add('topcard');s.appendChild(e)}
+ else s.innerHTML='<div class="label">↻</div>',s.onclick=recycle;
+ top.appendChild(s);
+ let w=document.createElement('div');w.className='slot';
+ if(waste.length){
+   let c=waste[waste.length-1];
+   let e=cardEl(c,()=>clickSource({type:'waste',pile:0,index:waste.length-1}),()=>autoFound({type:'waste',pile:0,index:waste.length-1}));
+   e.classList.add('topcard');
+   if(sel&&sel.type==='waste')e.classList.add('sel');
+   w.appendChild(e);
+ }
+ top.appendChild(w);
+ let empty=document.createElement('div');top.appendChild(empty);
+ found.forEach((f,i)=>{
+   let sl=document.createElement('div');sl.className='slot';
+   sl.onclick=()=>clickDest('found',i);
+   if(f.length){
+     let e=cardEl(f[f.length-1],ev=>{ev.stopPropagation();clickSource({type:'found',pile:i,index:f.length-1})});
+     e.classList.add('topcard');
+     if(sel&&sel.type==='found'&&sel.pile===i)e.classList.add('sel');
+     sl.appendChild(e);
+   }else sl.innerHTML='<div class="label">'+suits[i].s+'</div>';
+   top.appendChild(sl);
+ });
+ let tb=document.getElementById('tableau');tb.innerHTML='';
+ tab.forEach((col,i)=>{
+   let cdiv=document.createElement('div');cdiv.className='col';
+   cdiv.style.height=(120+Math.max(0,col.length-1)*28)+'px';
+   if(!col.length){
+     let sl=document.createElement('div');sl.className='slot';sl.innerHTML='<div class="label">K</div>';
+     sl.onclick=()=>clickDest('tab',i);cdiv.appendChild(sl);
+   }
+   col.forEach((c,j)=>{
+     let e=cardEl(c,()=>{
+       if(!c.up)return;
+       if(sel&&!(sel.type==='tab'&&sel.pile===i))clickDest('tab',i);
+       else clickSource({type:'tab',pile:i,index:j});
+     },()=>{if(c.up&&j===col.length-1)autoFound({type:'tab',pile:i,index:j})});
+     e.style.top=(j*28)+'px';e.style.zIndex=j;
+     if(sel&&sel.type==='tab'&&sel.pile===i&&j>=sel.index)e.classList.add('sel');
+     cdiv.appendChild(e);
+   });
+   tb.appendChild(cdiv);
+ });
+ if(found.flat().length===52)document.getElementById('msg').textContent='🎉 Gagné ! Nouvelle partie ?';
 }
-function draw() {
-  selected = null;
-  if (stock.length) { const c = stock.pop(); c.up = true; waste.push(c); }
-  else { stock = waste.reverse().map(c => (c.up = false, c)); waste = []; }
-  render();
+function draw(){
+ if(!stock.length)return;
+ let c=stock.pop();c.up=true;waste.push(c);sel=null;moves++;render('');
 }
-function flip(i, j) {
-  if (j === tableau[i].length - 1) { tableau[i][j].up = true; selected = null; render(); }
+function recycle(){
+ stock=waste.reverse().map(c=>({...c,up:false}));waste=[];sel=null;moves++;render('');
 }
-function pick(type, pile, index) {
-  if (selected && type === "tableau") { moveToTableau(pile); return; }
-  selected = { type, pile, index }; render();
+function getCards(src){
+ if(src.type==='waste')return waste.slice(-1);
+ if(src.type==='found')return found[src.pile].slice(-1);
+ return tab[src.pile].slice(src.index);
 }
-function movingCards() {
-  if (!selected) return [];
-  return selected.type === "waste" ? [waste[waste.length-1]] : tableau[selected.pile].slice(selected.index);
+function removeCards(src,n){
+ if(src.type==='waste')waste.splice(waste.length-n,n);
+ else if(src.type==='found')found[src.pile].splice(found[src.pile].length-n,n);
+ else{tab[src.pile].splice(src.index,n);
+   let col=tab[src.pile];
+   if(col.length)col[col.length-1].up=true;}
 }
-function removeMoving() {
-  if (selected.type === "waste") waste.pop();
-  else {
-    tableau[selected.pile].splice(selected.index);
-    const p = tableau[selected.pile];
-    if (p.length && !p[p.length-1].up) p[p.length-1].up = true;
-  }
-  selected = null;
+function canTab(cards,i){
+ let col=tab[i];
+ if(!col.length)return cards[0].r===13;
+ let t=col[col.length-1];
+ return t.up&&suits[t.si].c!==suits[cards[0].si].c&&t.r===cards[0].r+1;
 }
-function moveToTableau(i) {
-  if (!selected || (selected.type === "tableau" && selected.pile === i)) { selected = null; render(); return; }
-  const cards = movingCards(), first = cards[0], dest = tableau[i], topCard = dest[dest.length-1];
-  const ok = dest.length === 0 ? first.n === 13 : topCard.up && topCard.red !== first.red && topCard.n === first.n + 1;
-  if (ok) { removeMoving(); tableau[i].push(...cards); }
-  else selected = null;
-  render();
+function canFound(cards,i){
+ if(cards.length!==1)return false;
+ let c=cards[0];if(c.si!==i)return false;
+ let f=found[i];
+ return f.length?f[f.length-1].r===c.r-1:c.r===1;
 }
-function tryFoundation(type, pile) {
-  const c = type === "waste" ? waste[waste.length-1] : tableau[pile][tableau[pile].length-1];
-  if (!c) return;
-  selected = { type, pile, index: type === "waste" ? waste.length - 1 : tableau[pile].length - 1 };
-  const f = foundations[c.si];
-  if (c.n === f.length + 1) { removeMoving(); f.push(c); } else selected = null;
-  render();
+function clickSource(src){
+ if(sel&&sel.type===src.type&&sel.pile===src.pile&&sel.index===src.index){sel=null;render('');return}
+ sel=src;render('Carte sélectionnée, clique où la poser.');
+}
+function clickDest(type,i){
+ if(!sel)return;
+ let cards=getCards(sel);
+ let ok=type==='tab'?canTab(cards,i):canFound(cards,i);
+ if(!ok){render('Ce coup n\'est pas possible.');return}
+ removeCards(sel,cards.length);
+ if(type==='tab')tab[i].push(...cards);else found[i].push(...cards);
+ sel=null;moves++;render('');
+}
+function autoFound(src){
+ let cards=getCards(src);
+ for(let i=0;i<4;i++)if(canFound(cards,i)){
+   removeCards(src,1);found[i].push(cards[0]);sel=null;moves++;render('');return;
+ }
 }
 newGame();
 </script>
