@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Water Sort - Chiloot</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:18px 10px;text-align:center;user-select:none;
+background:radial-gradient(circle at 20% 0%,#7b2ff7 0,transparent 45%),radial-gradient(circle at 90% 20%,#f107a3 0,transparent 40%),linear-gradient(180deg,#1b0b3b,#3a1c71 55%,#11998e)}
+h1{font-size:40px;letter-spacing:2px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.top{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px auto}
+.box{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.5);border-radius:14px;padding:6px 16px}
+.box small{display:block;letter-spacing:2px;opacity:.85}.box b{font-size:22px}
+button{border:0;border-radius:14px;padding:10px 16px;font-size:16px;font-weight:bold;color:#fff;cursor:pointer;
+background:linear-gradient(180deg,#ffb347,#ff7b00);box-shadow:0 5px 0 #b35400}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b35400}
+#tubes{display:flex;flex-wrap:wrap;gap:22px 18px;justify-content:center;max-width:560px;margin:26px auto 10px}
+.tube{width:58px;height:190px;border:4px solid rgba(255,255,255,.85);border-top:0;border-radius:0 0 28px 28px;
+display:flex;flex-direction:column-reverse;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.10);
+transition:transform .18s;box-shadow:0 12px 20px rgba(0,0,0,.35)}
+.tube.sel{transform:translateY(-22px);border-color:#ffe600}
+.layer{height:25%;width:100%;box-shadow:inset 0 6px 8px rgba(255,255,255,.35)}
+#msg{font-size:22px;font-weight:bold;min-height:30px;margin-top:12px}
+a{color:#fff}
+</style>
+</head>
+<body>
+<h1>🧪 WATER SORT</h1>
+<div class="top">
+<div class="box"><small>NIVEAU</small><b id="level">1</b></div>
+<div class="box"><small>COUPS</small><b id="moves">0</b></div>
+<button onclick="undo()">↩ Annuler</button>
+<button onclick="restart()">Recommencer</button>
+</div>
+<div id="tubes"></div>
+<div id="msg"></div>
+<p>Clique un tube pour le soulever, puis un autre pour verser.<br>Range chaque couleur dans son tube.<br><a href="/">← Retour au menu</a></p>
+<script>
+const C={r:"#ff4757",b:"#1e90ff",g:"#2ed573",y:"#ffa502",p:"#e056fd",o:"#ff7f50",c:"#00d2d3",k:"#ff6b81"};
+const LEVELS=[
+[["r","b","r","b"],["b","r","b","r"],[],[]],
+[["r","g","b","g"],["b","r","g","b"],["g","b","r","r"],[],[]],
+[["y","r","b","g"],["g","y","r","b"],["b","g","y","r"],["r","b","g","y"],[],[]],
+[["p","y","r","b"],["b","p","g","y"],["g","r","p","b"],["y","b","g","r"],["r","g","y","p"],[],[]],
+[["o","c","p","y"],["y","o","r","c"],["r","p","c","o"],["c","y","o","p"],["p","r","y","r"],[],[]]
+];
+let level=+localStorage.getItem("waterLevel")||0,tubes,sel=-1,moves,history=[];
+const tubesEl=document.getElementById("tubes"),msg=document.getElementById("msg");
+function load(){
+ tubes=JSON.parse(JSON.stringify(LEVELS[level%LEVELS.length]));
+ sel=-1;moves=0;history=[];msg.textContent="";draw();
+}
+function restart(){load()}
+function draw(){
+ document.getElementById("level").textContent=level+1;
+ document.getElementById("moves").textContent=moves;
+ tubesEl.innerHTML="";
+ tubes.forEach((t,i)=>{
+  let d=document.createElement("div");
+  d.className="tube"+(i===sel?" sel":"");
+  t.forEach(col=>{
+   let l=document.createElement("div");l.className="layer";l.style.background=C[col];d.appendChild(l)});
+  d.onclick=()=>tap(i);
+  tubesEl.appendChild(d)});
+}
+function tap(i){
+ if(sel===-1){if(tubes[i].length){sel=i;draw()}return}
+ if(sel===i){sel=-1;draw();return}
+ pour(sel,i);sel=-1;draw();checkWin();
+}
+function pour(a,b){
+ let from=tubes[a],to=tubes[b];
+ if(!from.length||to.length>=4)return;
+ let col=from[from.length-1];
+ if(to.length&&to[to.length-1]!==col){msg.textContent="On ne peut verser que sur la même couleur";return}
+ history.push(JSON.stringify({tubes,moves}));
+ let n=0;
+ while(from.length&&from[from.length-1]===col&&to.length<4){to.push(from.pop());n++}
+ if(n){moves++;msg.textContent=""}
+}
+function undo(){
+ if(!history.length)return;
+ let s=JSON.parse(history.pop());tubes=s.tubes;moves=s.moves;sel=-1;msg.textContent="";draw();
+}
+function checkWin(){
+ let won=tubes.every(t=>!t.length||(t.length===4&&t.every(c=>c===t[0])));
+ if(won){
+  msg.innerHTML='🎉 Niveau réussi en '+moves+' coups ! <button onclick="next()">Niveau suivant →</button>';
+ }
+}
+function next(){level++;localStorage.setItem("waterLevel",level);load()}
+load();
+</script>
+</body>
+</html>
