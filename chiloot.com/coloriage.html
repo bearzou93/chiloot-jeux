@@ -335,7 +335,7 @@ function hint(){
 function draw(){
  let s=SCENES[idx];
  document.getElementById("name").textContent=s.name+" ("+(idx+1)+"/"+SCENES.length+")";
- canvas.innerHTML=`<svg viewBox="-40 -15 480 315">${s.svg}</svg>`;
+ canvas.innerHTML=`<svg viewBox="-55 -15 510 315">${s.svg}</svg>`;
  let zones=[...canvas.querySelectorAll(".zone")];
  document.getElementById("pct").textContent=filled.size+"/"+zones.length+" zones · "+Math.round(filled.size/zones.length*100)+"%";
  zones.forEach((z,i)=>{
