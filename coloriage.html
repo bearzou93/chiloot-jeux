@@ -19,6 +19,8 @@ svg{width:100%;height:auto;display:block}
 .zone{fill:#fff;stroke:#222;stroke-width:2;cursor:pointer;transition:fill .3s}
 .outline{fill:none;stroke:#222;stroke-width:3;pointer-events:none}
 .num{font-size:12px;font-weight:bold;fill:#999;text-anchor:middle;pointer-events:none;font-family:Arial}
+@keyframes flash{0%,100%{fill:#fff}50%{fill:#ffe600}}
+.hint{animation:flash .35s 4}
 #palette{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
 padding:12px 8px;background:rgba(20,8,50,.92);border-top:3px solid rgba(255,255,255,.4)}
 .swatch{width:50px;height:50px;border-radius:50%;border:4px solid rgba(255,255,255,.75);cursor:pointer;
@@ -35,6 +37,7 @@ a{color:#fff}
 <div class="top">
 <button onclick="prev()">← Tableau</button>
 <div class="box"><span id="name"></span> · <span id="pct">0%</span></div>
+<button onclick="hint()">💡 Indice</button>
 <button onclick="restart()">Recommencer</button>
 <button onclick="next()">Tableau →</button>
 </div>
@@ -43,47 +46,37 @@ a{color:#fff}
 <p><a href="/">← Retour au menu</a></p>
 <div id="palette"></div>
 <script>
-function R(x,y,w,h,n){return `<rect class="zone" data-n="${n}" data-x="${x+w/2}" data-y="${y+h/2+4}" x="${x}" y="${y}" width="${w}" height="${h}"/>`}
-function C(x,y,r,n){return `<circle class="zone" data-n="${n}" data-x="${x}" data-y="${y+4}" cx="${x}" cy="${y}" r="${r}"/>`}
+function R(x,y,w,h,n,lx,ly){return `<rect class="zone" data-n="${n}" data-x="${lx??x+w/2}" data-y="${ly??y+h/2+4}" x="${x}" y="${y}" width="${w}" height="${h}"/>`}
+function C(x,y,r,n,dx,dy){return `<circle class="zone" data-n="${n}" data-x="${x+(dx||0)}" data-y="${y+4+(dy||0)}" cx="${x}" cy="${y}" r="${r}"/>`}
 function E(x,y,rx,ry,n,rot){return `<ellipse class="zone" data-n="${n}" data-x="${x}" data-y="${y+4}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${rot?`transform="rotate(${rot} ${x} ${y})"`:""}/>`}
 function P(d,n,x,y){return `<path class="zone" data-n="${n}" data-x="${x}" data-y="${y}" d="${d}"/>`}
 
 function poisson(){
  let s="";
  for(let r=0;r<3;r++)for(let c=0;c<5;c++)
-  s+=P(`M${c*80},${r*80} H${c*80+80} V${r*80+80} Q${c*80+40},${r*80+62} ${c*80},${r*80+80} Z`,1,c*80+40,r*80+42);
- for(let c=0;c<5;c++)s+=R(c*80,240,80,60,6);
- // algues
+  s+=P(`M${c*80},${r*80} H${c*80+80} V${r*80+80} Q${c*80+40},${r*80+62} ${c*80},${r*80+80} Z`,1,c*80+14,r*80+20);
+ for(let c=0;c<5;c++)s+=R(c*80,240,80,60,6,c*80+14,258);
  [[30,215,-18],[48,190,15],[28,165,-15],[50,140,18],[355,215,18],[338,190,-15],[358,165,15],[336,140,-18]].forEach(a=>s+=E(a[0],a[1],11,26,5,a[2]));
- // bulles
  [[75,65,13],[105,40,9],[60,105,9],[325,55,12],[350,90,8],[300,35,8],[140,28,7],[255,42,7]].forEach(b=>s+=C(b[0],b[1],b[2],4));
- // queue en bandes
- s+=P("M258,150 L332,92 Q322,122 318,150 Q322,178 332,208 Z",3,300,155);
- s+=P("M258,150 L318,118 Q310,150 318,182 Z",7,292,155);
- s+=P("M258,150 L300,128 Q294,150 300,172 Z",3,282,155);
- // corps et écailles
+ s+=P("M258,150 L332,92 Q322,122 318,150 Q322,178 332,208 Z",3,308,110);
+ s+=P("M258,150 L318,118 Q310,150 318,182 Z",7,300,190);
+ s+=P("M258,150 L300,128 Q294,150 300,172 Z",3,284,155);
  s+=`<defs><clipPath id="body"><ellipse cx="185" cy="150" rx="108" ry="64"/></clipPath></defs>`;
  s+=E(185,150,108,64,2);
  s+='<g clip-path="url(#body)">';
  let cols=[2,8,7,3];
- for(let r=0;r<5;r++)for(let c=0;c<7;c++){
-  let x=105+c*30+(r%2)*15,y=102+r*26;
-  s+=C(x,y,17,cols[(r+c)%4]);
- }
+ for(let r=0;r<5;r++)for(let c=0;c<7;c++)s+=C(105+c*30+(r%2)*15,102+r*26,17,cols[(r+c)%4]);
  s+="</g>";
  s+=`<ellipse class="outline" cx="185" cy="150" rx="108" ry="64"/>`;
- // nageoire et oeil
  s+=P("M168,112 Q205,150 168,188 Q148,150 168,112Z",3,176,155);
- s+=C(122,130,16,4);s+=C(122,130,7,7);
- // corail et étoile de mer
+ s+=C(122,130,16,4,0,-9);s+=C(122,130,7,7);
  [[85,278,14],[108,286,11],[65,288,10],[300,280,13],[322,288,10],[280,290,9]].forEach(b=>s+=C(b[0],b[1],b[2],3));
  s+=C(195,278,15,8);s+=C(160,288,10,8);s+=C(232,288,10,8);
  return s;
 }
 function paysage(){
  let s="";
- for(let r=0;r<2;r++)for(let c=0;c<5;c++)s+=R(c*80,r*75,80,75,1);
- // soleil et rayons
+ for(let r=0;r<2;r++)for(let c=0;c<5;c++)s+=R(c*80,r*75,80,75,1,c*80+13,r*75+18);
  for(let i=0;i<8;i++){
   let a=i*Math.PI/4,x1=332+Math.cos(a)*34,y1=58+Math.sin(a)*34,
       x2=332+Math.cos(a+.35)*52,y2=58+Math.sin(a+.35)*52,
@@ -91,24 +84,19 @@ function paysage(){
   s+=P(`M${x1},${y1} L${x2},${y2} L${x3},${y3} Z`,2,332+Math.cos(a)*44,58+Math.sin(a)*44+4);
  }
  s+=C(332,58,32,2);
- // nuages en boules
- [[55,55,24],[85,45,28],[115,55,22],[180,35,20],[205,28,23],[228,36,18]].forEach(b=>s+=C(b[0],b[1],b[2],3));
- // collines en bandes
- for(let c=0;c<5;c++)s+=P(`M${c*80},165 Q${c*80+40},140 ${c*80+80},165 V300 H${c*80} Z`,4,c*80+40,285);
- // toit en tuiles
+ [[55,55,24],[85,45,28],[115,55,22],[180,35,20],[205,28,23],[228,36,18]].forEach(b=>s+=C(b[0],b[1],b[2],3,-8,-8));
+ for(let c=0;c<5;c++)s+=P(`M${c*80},165 Q${c*80+40},140 ${c*80+80},165 V300 H${c*80} Z`,4,c*80+13,292);
  for(let r=0;r<3;r++)for(let c=0;c<5-r;c++){
   let x=118+c*27+r*13,y=150+r*15;
   s+=P(`M${x},${y+16} Q${x+13},${y-8} ${x+27},${y+16} Z`,5,x+13,y+12);
  }
- // murs en briques
  for(let r=0;r<4;r++)for(let c=0;c<4;c++)s+=R(122+c*24,198+r*16,24,16,6);
  s+=P("M156,262 V228 Q170,214 184,228 V262 Z",7,170,245);
  s+=C(140,214,10,1);s+=C(202,214,10,1);
- // arbre : tronc et feuillage en boules
  s+=R(292,212,16,52,7);
- [[300,150,30],[272,168,24],[328,168,24],[282,132,22],[318,132,22],[300,118,24],[262,148,18],[338,148,18]].forEach(b=>s+=C(b[0],b[1],b[2],4));
+ [[300,150,30],[272,168,24],[328,168,24],[282,132,22],[318,132,22],[300,118,24],[262,148,18],[338,148,18]]
+  .forEach(b=>s+=C(b[0],b[1],b[2],4,-10,10));
  [[285,145],[315,140],[300,170],[270,165],[330,165]].forEach(b=>s+=C(b[0],b[1],8,5));
- // fleurs : pétales
  [[55,255],[95,278],[245,282],[355,262]].forEach(f=>{
   for(let i=0;i<5;i++){let a=i*Math.PI*2/5;s+=C(f[0]+Math.cos(a)*11,f[1]+Math.sin(a)*11,8,8)}
   s+=C(f[0],f[1],7,2);
@@ -117,30 +105,22 @@ function paysage(){
 }
 function fusee(){
  let s="";
- for(let r=0;r<4;r++)for(let c=0;c<5;c++)s+=R(c*80,r*75,80,75,1);
- // étoiles
+ for(let r=0;r<4;r++)for(let c=0;c<5;c++)s+=R(c*80,r*75,80,75,1,c*80+13,r*75+18);
  [[45,45],[110,80],[70,130],[330,45],[360,110],[305,140],[40,185],[355,195],[120,35],[275,70]].forEach(b=>s+=C(b[0],b[1],10,7));
- // planète et anneau en morceaux
- s+=C(72,242,40,6);s+=C(58,228,12,3);s+=C(88,255,10,3);
- for(let i=0;i<6;i++){
-  let x=14+i*20;s+=E(x,242+(i<3?14-i*7:(i-2)*7),13,7,7,i<3?-18:18);
- }
- // corps en panneaux
+ s+=C(72,242,40,6,-14,-14);s+=C(58,228,12,3);s+=C(88,255,10,3);
+ for(let i=0;i<6;i++)s+=E(14+i*20,242+(i<3?14-i*7:(i-2)*7),13,7,7,i<3?-18:18);
  s+=P("M200,30 Q252,90 246,190 L154,190 Q148,90 200,30Z",2,200,205);
  for(let r=0;r<3;r++){s+=R(160,118+r*24,40,24,2);s+=R(200,118+r*24,40,24,8)}
  s+=P("M200,30 Q230,62 241,95 L159,95 Q170,62 200,30Z",3,200,82);
- s+=C(200,140,23,4);s+=C(200,140,12,1);
- // ailettes en bandes
- s+=P("M154,158 Q104,205 116,248 L156,226Z",3,132,215);
+ s+=C(200,140,23,4,0,-14);s+=C(200,140,12,1);
+ s+=P("M154,158 Q104,205 116,248 L156,226Z",3,126,205);
  s+=P("M150,180 Q122,212 128,238 L154,224Z",5,140,222);
- s+=P("M246,158 Q296,205 284,248 L244,226Z",3,268,215);
+ s+=P("M246,158 Q296,205 284,248 L244,226Z",3,274,205);
  s+=P("M250,180 Q278,212 272,238 L246,224Z",5,260,222);
- // flamme en couches
- s+=P("M170,226 Q200,302 230,226 Q200,246 170,226Z",5,200,268);
- s+=P("M182,230 Q200,282 218,230 Q200,244 182,230Z",3,200,258);
+ s+=P("M170,226 Q200,302 230,226 Q200,246 170,226Z",5,182,262);
+ s+=P("M182,230 Q200,282 218,230 Q200,244 182,230Z",3,188,252);
  s+=P("M191,234 Q200,262 209,234 Q200,243 191,234Z",7,200,250);
- // lune
- s+=C(338,255,30,8);s+=C(328,245,8,2);s+=C(348,265,7,2);
+ s+=C(338,255,30,8,-12,-12);s+=C(328,245,8,2);s+=C(348,265,7,2);
  return s;
 }
 const SCENES=[
@@ -154,6 +134,17 @@ function load(){filled=new Set();sel=null;msg.textContent="";draw()}
 function restart(){load()}
 function next(){idx=(idx+1)%SCENES.length;localStorage.setItem("colorIdx3",idx);load()}
 function prev(){idx=(idx-1+SCENES.length)%SCENES.length;localStorage.setItem("colorIdx3",idx);load()}
+function hint(){
+ let zones=[...canvas.querySelectorAll(".zone")];
+ let rest=zones.map((z,i)=>[z,i]).filter(([z,i])=>!filled.has(i)&&(!sel||z.dataset.n===sel));
+ if(!rest.length){msg.textContent="Choisis une autre couleur";return}
+ let z=rest[Math.floor(Math.random()*rest.length)][0];
+ sel=z.dataset.n;draw();
+ zones=[...canvas.querySelectorAll(".zone")];
+ let cible=zones.find((zz,i)=>!filled.has(i)&&zz.dataset.n===sel);
+ cible.classList.add("hint");
+ msg.textContent="Regarde la zone qui clignote : c'est un "+sel;
+}
 function draw(){
  let s=SCENES[idx];
  document.getElementById("name").textContent=s.name;
