@@ -14,7 +14,72 @@ h1{font-size:40px;letter-spacing:2px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
 .box small{display:block;letter-spacing:2px;opacity:.85}.box b{font-size:24px}
 button{border:0;border-radius:14px;padding:10px 16px;font-size:16px;font-weight:bold;color:#fff;cursor:pointer;
 background:linear-gradient(180deg,#ffb347,#ff7b00);box-shadow:0 5px 0 #b35400}
-#board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:420px;margin:auto;padding:10px;border-radius:20px;
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:420px;margin:auto;padding:10px;border-radius:20px;<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chiloot - Jeux gratuits</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:28px 16px;text-align:center;
+background:radial-gradient(circle at 20% 0%,#7b2ff7 0,transparent 45%),radial-gradient(circle at 90% 20%,#f107a3 0,transparent 40%),linear-gradient(180deg,#1b0b3b,#3a1c71 55%,#11998e)}
+h1{font-size:52px;letter-spacing:2px;text-shadow:0 4px 0 rgba(0,0,0,.25),0 10px 28px rgba(0,0,0,.45)}
+.sub{opacity:.9;letter-spacing:3px;text-transform:uppercase;margin:6px 0 30px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:760px;margin:auto}
+.card{display:block;text-decoration:none;color:#fff;border-radius:24px;padding:28px 18px;
+border:3px solid rgba(255,255,255,.65);box-shadow:inset 0 8px 12px rgba(255,255,255,.35),inset 0 -12px 16px rgba(0,0,0,.25),0 14px 28px rgba(0,0,0,.4);
+transition:transform .15s}
+.card:hover{transform:translateY(-5px) scale(1.02)}
+.card .icon{font-size:56px;display:block;margin-bottom:12px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.card .name{font-size:26px;font-weight:bold;display:block}
+.card .desc{opacity:.92;display:block;margin-top:6px;font-size:15px}
+.solitaire{background:linear-gradient(160deg,#27ae60,#0b4d24)}
+.colorblock{background:linear-gradient(160deg,#f107a3,#7b2ff7)}
+.g2048{background:linear-gradient(160deg,#f2b179,#edc22e)}
+.blast{background:linear-gradient(160deg,#1e90ff,#ff4757)}
+.soon{background:rgba(255,255,255,.14);opacity:.65;pointer-events:none}
+footer{margin-top:34px;opacity:.75;font-size:14px}
+</style>
+</head>
+<body>
+<h1>🎮 CHILOOT</h1>
+<div class="sub">Jeux gratuits</div>
+<div class="games">
+<a class="card solitaire" href="solitaire.html">
+<span class="icon">♠♥</span>
+<span class="name">Solitaire</span>
+<span class="desc">Le grand classique des cartes</span>
+</a>
+<a class="card colorblock" href="color-block.html">
+<span class="icon">🧩</span>
+<span class="name">Color Block Jam</span>
+<span class="desc">Fais sortir les blocs par leur porte</span>
+</a>
+<a class="card g2048" href="2048.html">
+<span class="icon">🔢</span>
+<span class="name">2048</span>
+<span class="desc">Fusionne les tuiles jusqu'à 2048</span>
+</a>
+<a class="card blast" href="block-blast.html">
+<span class="icon">💥</span>
+<span class="name">Block Blast</span>
+<span class="desc">Pose les blocs, explose les lignes</span>
+</a>
+<a class="card soon" href="#">
+<span class="icon">🧪</span>
+<span class="name">Water Sort</span>
+<span class="desc">Bientôt disponible</span>
+</a>
+<a class="card soon" href="#">
+<span class="icon">🎨</span>
+<span class="name">Coloriage par numéro</span>
+<span class="desc">Bientôt disponible</span>
+</a>
+</div>
+<footer>chiloot.com</footer>
+</body>
+</html>
 background:rgba(0,0,0,.38);border:3px solid rgba(255,255,255,.55)}
 .cell{aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.13)}
 .cell.full{box-shadow:inset 0 5px 7px rgba(255,255,255,.45),inset 0 -6px 8px rgba(0,0,0,.3)}
