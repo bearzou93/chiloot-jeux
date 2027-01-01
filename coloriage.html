@@ -14,7 +14,8 @@ button{border:0;border-radius:12px;padding:8px 13px;font-size:14px;font-weight:b
 background:linear-gradient(180deg,#ffb347,#ff7b00);box-shadow:0 4px 0 #b35400}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #b35400}
 .box{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:5px 14px;font-weight:bold}
-#canvas{background:#fff;border-radius:18px;padding:6px;width:min(98vw,940px);margin:auto;box-shadow:0 18px 36px rgba(0,0,0,.45)}
+#canvas{background:#fff;border-radius:18px;padding:6px;margin:auto;box-shadow:0 18px 36px rgba(0,0,0,.45);
+width:min(98vw,940px,calc((100vh - 205px)*1.333))}
 svg{width:100%;height:auto;display:block}
 .zone{fill:#fff;stroke:#333;stroke-width:1.1;cursor:pointer;transition:fill .3s}
 .num{font-size:9px;font-weight:bold;fill:#999;text-anchor:middle;pointer-events:none;font-family:Arial}
@@ -110,9 +111,16 @@ function papillon(){
  let bas="M200,164 C258,150 338,174 352,226 C362,272 278,298 238,254 C216,231 204,196 200,164 Z";
  s+=aile(haut,200,142,344,62,[F.rouge,F.rose,F.violet,F.orange]);
  s+=aile(bas,200,168,326,240,[F.violet,F.bleu,F.turq,F.rose]);
- [[348,52,14],[302,88,11],[360,108,10],[322,232,13],[278,262,10]].forEach((b,i)=>{
-  s+=C(b[0],b[1],b[2],pick(F.jaune,i+1));
-  s+=C(400-b[0],b[1],b[2],pick(F.jaune,i+3));
+ // cellules et pois à l'intérieur des ailes
+ let cellules=[
+  [262,58,15],[302,46,14],[338,72,14],[248,92,14],[288,84,14],[326,104,13],[352,122,11],
+  [252,126,13],[292,120,13],[326,142,11],[232,108,11],[268,148,11],
+  [258,196,14],[298,192,14],[332,210,12],[252,230,13],[292,228,13],[324,244,11],
+  [262,262,11],[300,264,10],[232,210,11]
+ ];
+ cellules.forEach((b,i)=>{
+  s+=C(b[0],b[1],b[2],pick(i%3?F.jaune:F.rose,i+1));
+  s+=C(400-b[0],b[1],b[2],pick(i%3?F.orange:F.violet,i+2));
  });
  for(let i=0;i<9;i++)s+=E(200,118+i*19,10,11,pick(F.neutre,i+2));
  s+=C(200,96,14,72);
