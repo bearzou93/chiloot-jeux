@@ -344,7 +344,7 @@ function draw(){
   else{
    if(n===sel)z.style.fill="#d9d9d9";
    let t=document.createElementNS("http://www.w3.org/2000/svg","text");
-   t.setAttribute("x",z.dataset.x);t.setAttribute("y",z.dataset.y);
+ t.setAttribute("x",Math.max(10,Math.min(390,z.dataset.x)));t.setAttribute("y",Math.max(10,Math.min(290,z.dataset.y)));
    t.setAttribute("class","num");t.textContent=n;
    z.after(t);
   }
