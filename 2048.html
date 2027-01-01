@@ -6,7 +6,7 @@
 <title>2048 - Chiloot</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:18px 12px;text-align:center;touch-action:none;
+body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:18px 12px;text-align:center;touch-action:none;user-select:none;
 background:radial-gradient(circle at 20% 0%,#7b2ff7 0,transparent 45%),radial-gradient(circle at 90% 20%,#f107a3 0,transparent 40%),linear-gradient(180deg,#1b0b3b,#3a1c71 55%,#11998e)}
 h1{font-size:46px;letter-spacing:3px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
 .top{display:flex;gap:10px;justify-content:center;align-items:stretch;margin:14px auto;max-width:420px}
@@ -15,7 +15,7 @@ h1{font-size:46px;letter-spacing:3px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
 .box b{font-size:24px}
 button{border:0;border-radius:14px;padding:10px 16px;font-size:16px;font-weight:bold;color:#fff;cursor:pointer;
 background:linear-gradient(180deg,#ffb347,#ff7b00);box-shadow:0 5px 0 #b35400}
-#board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px;margin:auto;padding:12px;border-radius:22px;
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px;margin:auto;padding:12px;border-radius:22px;cursor:grab;
 background:rgba(0,0,0,.38);border:3px solid rgba(255,255,255,.55)}
 .cell{aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;
 font-size:clamp(24px,8vw,40px);font-weight:bold}
@@ -32,7 +32,7 @@ a{color:#fff}
 </div>
 <div id="board"></div>
 <div id="msg"></div>
-<p>Glisse ton doigt ou utilise les flèches du clavier.<br><a href="/">← Retour au menu</a></p>
+<p>Glisse avec la souris ou le doigt, ou utilise les flèches.<br><a href="/">← Retour au menu</a></p>
 <script>
 const colors={2:"#eee4da",4:"#ede0c8",8:"#f2b179",16:"#f59563",32:"#f67c5f",64:"#f65e3b",128:"#edcf72",256:"#edcc61",512:"#edc850",1024:"#edc53f",2048:"#edc22e"};
 let g,score,best=+localStorage.getItem("best2048")||0,over;
@@ -92,10 +92,11 @@ document.addEventListener("keydown",e=>{
  let m={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"}[e.key];
  if(m){e.preventDefault();move(m)}
 });
-let sx,sy;
-document.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-document.addEventListener("touchend",e=>{
- let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+let sx=null,sy=null;
+document.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY});
+document.addEventListener("pointerup",e=>{
+ if(sx===null)return;
+ let dx=e.clientX-sx,dy=e.clientY-sy;sx=sy=null;
  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
  move(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));
 });
