@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Color Block Jam - Chiloot</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;background:linear-gradient(180deg,#2b1055,#7597de);min-height:100vh;color:#fff;padding:16px;text-align:center}
+h1{font-size:30px}
+.sub{opacity:.85;margin:4px 0 12px}
+.bar{display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+button,a.btn{background:#fff;color:#2b1055;border:0;padding:10px 18px;border-radius:999px;font-weight:bold;cursor:pointer;font-size:15px;text-decoration:none}
+#msg{min-height:24px;font-weight:bold;margin-bottom:12px;font-size:18px}
+#wrap{position:relative;width:min(92vw,480px);aspect-ratio:1;margin:26px auto}
+#board{position:absolute;inset:0;background:rgba(255,255,255,.16);border-radius:18px;
+background-image:linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px);
+background-size:16.666% 16.666%}
+.block{position:absolute;border-radius:14px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.3);
+cursor:grab;touch-action:none;border:3px solid rgba(255,255,255,.55)}
+.block:active{cursor:grabbing}
+.gate{position:absolute;border-radius:8px;box-shadow:0 0 0 3px #fff}
+</style>
+</head>
+<body>
+<h1>🧩 COLOR BLOCK JAM</h1>
+<div class="sub">Chiloot.com</div>
+<div class="bar">
+<a class="btn" href="/">← Solitaire</a>
+<button onclick="loadLevel(level)">Recommencer</button>
+<span>Niveau <b id="lvl">1</b> / 5</span>
+</div>
+<div id="msg">Fais glisser chaque bloc vers la porte de sa couleur.</div>
+<div id="wrap"><div id="board"></div></div>
+<script>
+const COLORS={red:'#e63946',blue:'#4361ee',green:'#2a9d3f',yellow:'#f4b400',purple:'#8338ec',orange:'#fb6f24',pink:'#ff5d9e',cyan:'#00b4d8'};
+const LEVELS=[
+{gates:[{side:'right',pos:0,c:'red'},{side:'bottom',pos:5,c:'blue'},{side:'right',pos:2,c:'green'},{side:'left',pos:4,c:'yellow'}],
+ blocks:[{x:0,y:0,w:2,h:1,c:'red'},{x:5,y:3,w:1,h:2,c:'blue'},{x:2,y:2,w:2,h:1,c:'green'},{x:1,y:4,w:2,h:1,c:'yellow'}]},
+{gates:[{side:'top',pos:1,c:'purple'},{side:'right',pos:3,c:'orange'},{side:'bottom',pos:2,c:'cyan'},{side:'left',pos:1,c:'pink'},{side:'bottom',pos:5,c:'red'}],
+ blocks:[{x:1,y:2,w:1,h:2,c:'purple'},{x:2,y:3,w:2,h:1,c:'orange'},{x:2,y:0,w:1,h:2,c:'cyan'},{x:3,y:1,w:2,h:1,c:'pink'},{x:5,y:0,w:1,h:2,c:'red'}]},
+{gates:[{side:'left',pos:0,c:'blue'},{side:'right',pos:5,c:'green'},{side:'top',pos:4,c:'yellow'},{side:'bottom',pos:0,c:'red'},{side:'right',pos:2,c:'purple'}],
+ blocks:[{x:3,y:0,w:2,h:1,c:'blue'},{x:0,y:5,w:2,h:1,c:'green'},{x:4,y:3,w:1,h:2,c:'yellow'},{x:0,y:2,w:1,h:2,c:'red'},{x:1,y:2,w:2,h:1,c:'purple'}]},
+{gates:[{side:'bottom',pos:1,c:'orange'},{side:'top',pos:5,c:'pink'},{side:'left',pos:3,c:'cyan'},{side:'right',pos:0,c:'green'},{side:'bottom',pos:4,c:'blue'},{side:'left',pos:5,c:'yellow'}],
+ blocks:[{x:1,y:0,w:1,h:2,c:'orange'},{x:5,y:3,w:1,h:2,c:'pink'},{x:3,y:3,w:2,h:1,c:'cyan'},{x:0,y:1,w:2,h:1,c:'green'},{x:4,y:1,w:1,h:2,c:'blue'},{x:2,y:5,w:2,h:1,c:'yellow'}]},
+{gates:[{side:'right',pos:1,c:'red'},{side:'left',pos:2,c:'blue'},{side:'top',pos:2,c:'green'},{side:'bottom',pos:3,c:'purple'},{side:'right',pos:4,c:'orange'},{side:'top',pos:0,c:'yellow'}],
+ blocks:[{x:0,y:1,w:2,h:1,c:'red'},{x:4,y:2,w:2,h:1,c:'blue'},{x:2,y:4,w:1,h:2,c:'green'},{x:3,y:0,w:1,h:2,c:'purple'},{x:0,y:4,w:2,h:1,c:'orange'},{x:0,y:3,w:1,h:2,c:'yellow'}]}
+];
+let level=0,blocks=[],gates=[];
+function loadLevel(n){
+ level=n;
+ blocks=JSON.parse(JSON.stringify(LEVELS[n].blocks));
+ gates=LEVELS[n].gates;
+ document.getElementById('lvl').textContent=n+1;
+ render('Fais glisser chaque bloc vers la porte de sa couleur.');
+}
+function render(msg){
+ if(msg!==undefined)document.getElementById('msg').textContent=msg;
+ const wrap=document.getElementById('wrap');
+ wrap.querySelectorAll('.block,.gate').forEach(e=>e.remove());
+ const cell=100/6;
+ gates.forEach(g=>{
+   let d=document.createElement('div');d.className='gate';d.style.background=COLORS[g.c];
+   if(g.side==='right'){d.style.cssText+='right:-20px;top:calc('+(g.pos*cell)+'% + 4px);width:14px;height:calc('+cell+'% - 8px)'}
+   if(g.side==='left'){d.style.cssText+='left:-20px;top:calc('+(g.pos*cell)+'% + 4px);width:14px;height:calc('+cell+'% - 8px)'}
+   if(g.side==='top'){d.style.cssText+='top:-20px;left:calc('+(g.pos*cell)+'% + 4px);height:14px;width:calc('+cell+'% - 8px)'}
+   if(g.side==='bottom'){d.style.cssText+='bottom:-20px;left:calc('+(g.pos*cell)+'% + 4px);height:14px;width:calc('+cell+'% - 8px)'}
+   wrap.appendChild(d);
+ });
+ blocks.forEach((b,i)=>{
+   let d=document.createElement('div');d.className='block';
+   d.style.background=COLORS[b.c];
+   d.style.left='calc('+(b.x*cell)+'% + 3px)';
+   d.style.top='calc('+(b.y*cell)+'% + 3px)';
+   d.style.width='calc('+(b.w*cell)+'% - 6px)';
+   d.style.height='calc('+(b.h*cell)+'% - 6px)';
+   d.onpointerdown=e=>startDrag(e,i);
+   wrap.appendChild(d);
+ });
+}
+function occupied(x,y,self){
+ return blocks.some((b,i)=>i!==self&&x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
+}
+function tryMove(i,dx,dy){
+ const b=blocks[i];
+ const nx=b.x+dx,ny=b.y+dy;
+ if(nx<0||ny<0||nx+b.w>6||ny+b.h>6){
+   let side=dx>0?'right':dx<0?'left':dy>0?'bottom':'top';
+   let pos=(side==='right'||side==='left')?b.y:b.x;
+   let size=(side==='right'||side==='left')?b.h:b.w;
+   let gate=gates.find(g=>g.side===side&&g.c===b.c&&g.pos>=pos&&g.pos<pos+size);
+   if(gate&&size===1){
+     blocks.splice(i,1);
+     if(!blocks.length){
+       if(level<LEVELS.length-1){render('🎉 Niveau réussi !');setTimeout(()=>loadLevel(level+1),900)}
+       else render('🏆 Tu as fini les 5 niveaux ! Recommencer pour rejouer.');
+     }else render('Bien ! Encore '+blocks.length+' bloc(s).');
+     return true;
+   }
+   return false;
+ }
+ for(let x=nx;x<nx+b.w;x++)for(let y=ny;y<ny+b.h;y++)if(occupied(x,y,i))return false;
+ b.x=nx;b.y=ny;render();return true;
+}
+function startDrag(e,i){
+ e.preventDefault();
+ let startX=e.clientX,startY=e.clientY;
+ const cellPx=document.getElementById('wrap').clientWidth/6;
+ function move(ev){
+   let dx=ev.clientX-startX,dy=ev.clientY-startY;
+   if(Math.abs(dx)<cellPx*0.45&&Math.abs(dy)<cellPx*0.45)return;
+   let mx=0,my=0;
+   if(Math.abs(dx)>Math.abs(dy))mx=dx>0?1:-1;else my=dy>0?1:-1;
+   if(tryMove(i,mx,my)){startX=ev.clientX;startY=ev.clientY}
+   else{startX=ev.clientX;startY=ev.clientY}
+ }
+ function up(){removeEventListener('pointermove',move);removeEventListener('pointerup',up)}
+ addEventListener('pointermove',move);
+ addEventListener('pointerup',up);
+}
+loadLevel(0);
+</script>
+</body>
+</html>
