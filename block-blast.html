@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Block Blast - Chiloot</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:16px 10px;text-align:center;touch-action:none;user-select:none;
+background:radial-gradient(circle at 20% 0%,#7b2ff7 0,transparent 45%),radial-gradient(circle at 90% 20%,#f107a3 0,transparent 40%),linear-gradient(180deg,#1b0b3b,#3a1c71 55%,#11998e)}
+h1{font-size:40px;letter-spacing:2px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.top{display:flex;gap:10px;justify-content:center;margin:12px auto}
+.box{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.5);border-radius:14px;padding:6px 16px}
+.box small{display:block;letter-spacing:2px;opacity:.85}.box b{font-size:24px}
+button{border:0;border-radius:14px;padding:10px 16px;font-size:16px;font-weight:bold;color:#fff;cursor:pointer;
+background:linear-gradient(180deg,#ffb347,#ff7b00);box-shadow:0 5px 0 #b35400}
+#board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:420px;margin:auto;padding:10px;border-radius:20px;
+background:rgba(0,0,0,.38);border:3px solid rgba(255,255,255,.55)}
+.cell{aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.13)}
+.cell.full{box-shadow:inset 0 5px 7px rgba(255,255,255,.45),inset 0 -6px 8px rgba(0,0,0,.3)}
+.cell.ghost{outline:3px solid #fff;outline-offset:-3px;background:rgba(255,255,255,.45)}
+#tray{display:flex;gap:14px;justify-content:center;align-items:center;margin:18px auto;min-height:110px;max-width:460px}
+.piece{display:grid;gap:3px;padding:10px;border-radius:16px;background:rgba(0,0,0,.3);cursor:grab}
+.piece.used{opacity:.15;pointer-events:none}
+.mini{width:22px;height:22px;border-radius:5px}
+.mini.on{box-shadow:inset 0 4px 5px rgba(255,255,255,.45),inset 0 -5px 6px rgba(0,0,0,.3)}
+#float{position:fixed;display:none;gap:4px;pointer-events:none;z-index:10}
+#msg{font-size:21px;font-weight:bold;min-height:28px}
+a{color:#fff}
+</style>
+</head>
+<body>
+<h1>BLOCK BLAST</h1>
+<div class="top">
+<div class="box"><small>SCORE</small><b id="score">0</b></div>
+<div class="box"><small>RECORD</small><b id="best">0</b></div>
+<button onclick="start()">Nouvelle partie</button>
+</div>
+<div id="board"></div>
+<div id="tray"></div>
+<div id="msg"></div>
+<p>Attrape une pièce et dépose-la sur le plateau.<br><a href="/">← Retour au menu</a></p>
+<div id="float"></div>
+<script>
+const SHAPES=[
+[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],
+[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],
+[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
+[[0,0],[1,0],[1,1]],[[0,1],[1,0],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[0,1],[1,0]],
+[[0,0],[0,1],[0,2],[1,1]],[[0,1],[1,0],[1,1],[1,2]],
+[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0]],
+[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],
+[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]]];
+const COLORS=["#ff4757","#ffa502","#2ed573","#1e90ff","#eccc68","#ff6b81","#7bed9f","#70a1ff","#e056fd"];
+let g,pieces,score,best=+localStorage.getItem("bestBlast")||0,drag=null;
+const board=document.getElementById("board"),tray=document.getElementById("tray"),floatEl=document.getElementById("float"),
+scoreEl=document.getElementById("score"),bestEl=document.getElementById("best"),msg=document.getElementById("msg");
+function newPieces(){
+ pieces=Array.from({length:3},()=>({
+  shape:SHAPES[Math.floor(Math.random()*SHAPES.length)],
+  color:COLORS[Math.floor(Math.random()*COLORS.length)],used:false}));
+}
+function start(){g=Array.from({length:8},()=>Array(8).fill(null));score=0;msg.textContent="";newPieces();draw()}
+function draw(){
+ board.innerHTML="";
+ g.forEach(row=>row.forEach(c=>{
+  let d=document.createElement("div");d.className="cell"+(c?" full":"");
+  if(c)d.style.background=c;board.appendChild(d)}));
+ tray.innerHTML="";
+ pieces.forEach((p,i)=>{
+  let h=Math.max(...p.shape.map(s=>s[0]))+1,w=Math.max(...p.shape.map(s=>s[1]))+1;
+  let d=document.createElement("div");
+  d.className="piece"+(p.used?" used":"");
+  d.style.gridTemplateColumns=`repeat(${w},22px)`;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   let m=document.createElement("div");m.className="mini";
+   if(p.shape.some(s=>s[0]===y&&s[1]===x)){m.classList.add("on");m.style.background=p.color}
+   d.appendChild(m)}
+  d.addEventListener("pointerdown",e=>startDrag(e,i));
+  tray.appendChild(d)});
+ scoreEl.textContent=score;bestEl.textContent=best;
+}
+function fits(p,y,x){return y>=0&&x>=0&&p.shape.every(([dy,dx])=>y+dy<8&&x+dx<8&&!g[y+dy][x+dx])}
+function cellSize(){return (board.getBoundingClientRect().width-20-28)/8}
+function startDrag(e,i){
+ e.preventDefault();
+ let p=pieces[i],cs=cellSize();
+ let h=Math.max(...p.shape.map(s=>s[0]))+1,w=Math.max(...p.shape.map(s=>s[1]))+1;
+ drag={i,p,w,h,cs};
+ floatEl.innerHTML="";floatEl.style.display="grid";
+ floatEl.style.gridTemplateColumns=`repeat(${w},${cs}px)`;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let m=document.createElement("div");
+  m.style.width=cs+"px";m.style.height=cs+"px";m.style.borderRadius="7px";
+  if(p.shape.some(s=>s[0]===y&&s[1]===x)){
+   m.style.background=p.color;
+   m.style.boxShadow="inset 0 5px 7px rgba(255,255,255,.45),inset 0 -6px 8px rgba(0,0,0,.3)"}
+  floatEl.appendChild(m)}
+ moveDrag(e);
+}
+function dragPos(e){return{left:e.clientX-drag.w*drag.cs/2,top:e.clientY-drag.h*drag.cs-50}}
+function anchor(e){
+ let{left,top}=dragPos(e),r=board.getBoundingClientRect(),step=drag.cs+4;
+ return{y:Math.round((top-(r.top+10))/step),x:Math.round((left-(r.left+10))/step)};
+}
+function moveDrag(e){
+ if(!drag)return;
+ let{left,top}=dragPos(e);
+ floatEl.style.left=left+"px";floatEl.style.top=top+"px";
+ document.querySelectorAll(".ghost").forEach(c=>c.classList.remove("ghost"));
+ let{y,x}=anchor(e);
+ if(fits(drag.p,y,x))
+  drag.p.shape.forEach(([dy,dx])=>board.children[(y+dy)*8+x+dx].classList.add("ghost"));
+}
+function endDrag(e){
+ if(!drag)return;
+ let{y,x}=anchor(e),p=drag.p;
+ floatEl.style.display="none";drag=null;
+ document.querySelectorAll(".ghost").forEach(c=>c.classList.remove("ghost"));
+ if(fits(p,y,x))place(p,y,x);
+}
+document.addEventListener("pointermove",moveDrag);
+document.addEventListener("pointerup",endDrag);
+function place(p,y,x){
+ p.shape.forEach(([dy,dx])=>g[y+dy][x+dx]=p.color);
+ score+=p.shape.length;p.used=true;msg.textContent="";
+ let rows=[],cols=[];
+ for(let i=0;i<8;i++){
+  if(g[i].every(c=>c))rows.push(i);
+  if(g.every(r=>r[i]))cols.push(i)}
+ rows.forEach(r=>g[r]=Array(8).fill(null));
+ cols.forEach(c=>g.forEach(r=>r[c]=null));
+ let lines=rows.length+cols.length;
+ if(lines){score+=lines*20;msg.textContent=lines>1?"💥 Combo x"+lines+" !":"💥 Ligne explosée !"}
+ if(score>best){best=score;localStorage.setItem("bestBlast",best)}
+ if(pieces.every(p=>p.used))newPieces();
+ draw();
+ let alive=pieces.filter(p=>!p.used).some(p=>{
+  for(let yy=0;yy<8;yy++)for(let xx=0;xx<8;xx++)if(fits(p,yy,xx))return true;return false});
+ if(!alive)msg.textContent="Partie terminée ! Score : "+score;
+}
+start();
+</script>
+</body>
+</html>
