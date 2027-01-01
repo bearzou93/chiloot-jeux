@@ -6,95 +6,132 @@
 <title>Coloriage par numéro - Chiloot</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:18px 10px;text-align:center;user-select:none;
+body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:16px 10px 120px;text-align:center;user-select:none;
 background:radial-gradient(circle at 20% 0%,#7b2ff7 0,transparent 45%),radial-gradient(circle at 90% 20%,#f107a3 0,transparent 40%),linear-gradient(180deg,#1b0b3b,#3a1c71 55%,#11998e)}
-h1{font-size:36px;letter-spacing:1px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
-.top{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px auto}
+h1{font-size:34px;letter-spacing:1px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.top{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px auto}
 button{border:0;border-radius:14px;padding:10px 16px;font-size:16px;font-weight:bold;color:#fff;cursor:pointer;
 background:linear-gradient(180deg,#ffb347,#ff7b00);box-shadow:0 5px 0 #b35400}
-#palette{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px auto}
-.swatch{width:56px;height:56px;border-radius:50%;border:4px solid rgba(255,255,255,.7);cursor:pointer;
-display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;color:#fff;
-text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.swatch.sel{border-color:#ffe600;transform:scale(1.18)}
-.swatch.done{opacity:.25;pointer-events:none}
-#grid{display:grid;gap:2px;justify-content:center;margin:auto;padding:12px;border-radius:20px;
-background:rgba(255,255,255,.92);width:fit-content}
-.cell{width:34px;height:34px;border-radius:6px;background:#e8e8f0;color:#888;display:flex;align-items:center;justify-content:center;
-font-weight:bold;font-size:16px;cursor:pointer}
-.cell.empty{background:transparent;cursor:default}
-.cell.filled{color:transparent;cursor:default}
-.shake{animation:shake .3s}
-@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-#msg{font-size:22px;font-weight:bold;min-height:30px;margin-top:14px}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b35400}
+.box{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.5);border-radius:14px;padding:6px 16px;font-weight:bold}
+#canvas{background:#fff;border-radius:22px;padding:10px;max-width:520px;margin:auto;box-shadow:0 18px 36px rgba(0,0,0,.45)}
+svg{width:100%;height:auto;display:block}
+.zone{fill:#fff;stroke:#222;stroke-width:2.5;cursor:pointer;transition:fill .35s}
+.num{font-size:17px;font-weight:bold;fill:#999;text-anchor:middle;pointer-events:none;font-family:Arial}
+#palette{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+padding:14px 10px;background:rgba(20,8,50,.92);border-top:3px solid rgba(255,255,255,.4)}
+.swatch{width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,255,255,.75);cursor:pointer;
+display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;color:#fff;
+text-shadow:0 1px 3px rgba(0,0,0,.65);box-shadow:0 6px 12px rgba(0,0,0,.4)}
+.swatch.sel{border-color:#ffe600;transform:scale(1.2)}
+.swatch.done{opacity:.22;pointer-events:none}
+#msg{font-size:21px;font-weight:bold;min-height:28px;margin-top:12px}
 a{color:#fff}
-@media(max-width:480px){.cell{width:27px;height:27px;font-size:13px}}
 </style>
 </head>
 <body>
 <h1>🎨 COLORIAGE</h1>
 <div class="top">
-<button onclick="prev()">← Dessin</button>
+<button onclick="prev()">← Tableau</button>
+<div class="box"><span id="name"></span> · <span id="pct">0%</span></div>
 <button onclick="restart()">Recommencer</button>
-<button onclick="next()">Dessin →</button>
+<button onclick="next()">Tableau →</button>
 </div>
-<div id="palette"></div>
-<div id="grid"></div>
+<div id="canvas"></div>
 <div id="msg"></div>
-<p>Choisis une couleur, puis touche les cases du même numéro.<br><a href="/">← Retour au menu</a></p>
+<p><a href="/">← Retour au menu</a></p>
+<div id="palette"></div>
 <script>
-const DRAWINGS=[
-{name:"Cœur",colors:{1:"#ff4757",2:"#ff6b81"},map:[
-".11...11.","1221.1221","122211221","122222221",
-".1222221.","..12221..","...121...","....1...."]},
-{name:"Étoile",colors:{1:"#ffa502",2:"#eccc68"},map:[
-"....1....","....2....","...121...","111222111",
-".1222221.","..12221..",".121.121.","11.....11"]},
-{name:"Fleur",colors:{1:"#e056fd",2:"#ffa502",3:"#2ed573"},map:[
-"..11.11..",".1122211.",".1222221.","..11211..",
-"....3....",".3..3..3.","..33333..","....3...."]},
-{name:"Chat",colors:{1:"#ffa502",2:"#ff6b81",3:"#2f3542"},map:[
-"11.....11","121...121","111111111","113111311",
-"111121111",".1111111.","..11111..","...1.1..."]},
-{name:"Maison",colors:{1:"#ff4757",2:"#eccc68",3:"#1e90ff",4:"#2ed573"},map:[
-"....1....","...111...","..11111..",".1111111.",
-".2222222.",".2333232.",".2333232.","444444444"]}
+const SCENES=[
+{name:"Paysage",colors:{1:"#87ceeb",2:"#ffd93d",3:"#f1f2f6",4:"#2ed573",5:"#ff4757",6:"#ffa502",7:"#8b5a2b",8:"#ff6b81"},svg:`
+<path class="zone" data-n="1" d="M0,0 H200 V150 Q100,110 0,150 Z"/>
+<path class="zone" data-n="1" d="M200,0 H400 V150 Q300,110 200,150 Z"/>
+<circle class="zone" data-n="2" cx="330" cy="62" r="38"/>
+<ellipse class="zone" data-n="3" cx="90" cy="60" rx="52" ry="24"/>
+<ellipse class="zone" data-n="3" cx="185" cy="42" rx="40" ry="19"/>
+<path class="zone" data-n="4" d="M0,150 Q100,105 200,150 T400,150 V300 H0 Z"/>
+<path class="zone" data-n="5" d="M105,185 L170,130 L235,185 Z"/>
+<rect class="zone" data-n="6" x="122" y="185" width="96" height="78" rx="4"/>
+<rect class="zone" data-n="7" x="156" y="215" width="28" height="48" rx="12"/>
+<circle class="zone" data-n="1" cx="140" cy="205" r="11"/>
+<circle class="zone" data-n="1" cx="200" cy="205" r="11"/>
+<rect class="zone" data-n="7" x="292" y="205" width="16" height="58" rx="6"/>
+<circle class="zone" data-n="4" cx="300" cy="165" r="42"/>
+<circle class="zone" data-n="8" cx="60" cy="262" r="13"/>
+<circle class="zone" data-n="8" cx="345" cy="272" r="13"/>
+<circle class="zone" data-n="2" cx="255" cy="282" r="11"/>
+`},
+{name:"Poisson",colors:{1:"#1e90ff",2:"#ffa502",3:"#ff6b81",4:"#f1f2f6",5:"#2ed573",6:"#eccc68"},svg:`
+<path class="zone" data-n="1" d="M0,0 H400 V120 Q200,85 0,120 Z"/>
+<path class="zone" data-n="1" d="M0,120 Q200,85 400,120 V240 Q200,205 0,240 Z"/>
+<path class="zone" data-n="6" d="M0,240 Q200,205 400,240 V300 H0 Z"/>
+<path class="zone" data-n="3" d="M255,150 L330,95 Q345,150 330,205 Z"/>
+<ellipse class="zone" data-n="2" cx="185" cy="150" rx="105" ry="62"/>
+<path class="zone" data-n="3" d="M175,105 Q215,150 175,195 Q150,150 175,105Z"/>
+<circle class="zone" data-n="4" cx="125" cy="132" r="15"/>
+<path class="zone" data-n="5" d="M35,300 Q20,235 42,195 Q58,240 52,300Z"/>
+<path class="zone" data-n="5" d="M365,300 Q350,230 372,190 Q388,238 382,300Z"/>
+<circle class="zone" data-n="4" cx="80" cy="70" r="14"/>
+<circle class="zone" data-n="4" cx="115" cy="42" r="10"/>
+<circle class="zone" data-n="4" cx="330" cy="55" r="12"/>
+`},
+{name:"Fusée",colors:{1:"#2f3542",2:"#f1f2f6",3:"#ff4757",4:"#1e90ff",5:"#ffa502",6:"#e056fd",7:"#ffd93d"},svg:`
+<path class="zone" data-n="1" d="M0,0 H200 V300 H0 Z"/>
+<path class="zone" data-n="1" d="M200,0 H400 V300 H200 Z"/>
+<circle class="zone" data-n="6" cx="70" cy="235" r="42"/>
+<ellipse class="zone" data-n="7" cx="70" cy="235" rx="68" ry="16"/>
+<path class="zone" data-n="2" d="M200,35 Q255,95 248,185 L152,185 Q145,95 200,35Z"/>
+<path class="zone" data-n="3" d="M200,35 Q228,68 240,105 L160,105 Q172,68 200,35Z"/>
+<circle class="zone" data-n="4" cx="200" cy="140" r="24"/>
+<path class="zone" data-n="3" d="M152,160 Q105,205 118,245 L154,225Z"/>
+<path class="zone" data-n="3" d="M248,160 Q295,205 282,245 L246,225Z"/>
+<path class="zone" data-n="5" d="M172,225 Q200,300 228,225 Q200,245 172,225Z"/>
+<circle class="zone" data-n="7" cx="65" cy="60" r="12"/>
+<circle class="zone" data-n="7" cx="335" cy="80" r="12"/>
+<circle class="zone" data-n="7" cx="310" cy="170" r="9"/>
+`}
 ];
-let idx=+localStorage.getItem("colorIdx")||0,sel=null,filled=new Set();
-const grid=document.getElementById("grid"),palette=document.getElementById("palette"),msg=document.getElementById("msg");
-function load(){filled=new Set();sel=null;msg.textContent=DRAWINGS[idx].name;draw()}
+let idx=+localStorage.getItem("colorIdx2")||0,sel=null,filled=new Set();
+const canvas=document.getElementById("canvas"),palette=document.getElementById("palette"),msg=document.getElementById("msg");
+function load(){filled=new Set();sel=null;msg.textContent="";draw()}
 function restart(){load()}
-function next(){idx=(idx+1)%DRAWINGS.length;localStorage.setItem("colorIdx",idx);load()}
-function prev(){idx=(idx-1+DRAWINGS.length)%DRAWINGS.length;localStorage.setItem("colorIdx",idx);load()}
+function next(){idx=(idx+1)%SCENES.length;localStorage.setItem("colorIdx2",idx);load()}
+function prev(){idx=(idx-1+SCENES.length)%SCENES.length;localStorage.setItem("colorIdx2",idx);load()}
 function draw(){
- let d=DRAWINGS[idx];
+ let s=SCENES[idx];
+ document.getElementById("name").textContent=s.name;
+ canvas.innerHTML=`<svg viewBox="0 0 400 300">${s.svg}</svg>`;
+ let zones=[...canvas.querySelectorAll(".zone")];
+ document.getElementById("pct").textContent=Math.round(filled.size/zones.length*100)+"%";
+ zones.forEach((z,i)=>{
+  let n=z.dataset.n,bb=z.getBBox();
+  if(filled.has(i))z.style.fill=s.colors[n];
+  else{
+   let t=document.createElementNS("http://www.w3.org/2000/svg","text");
+   t.setAttribute("x",bb.x+bb.width/2);t.setAttribute("y",bb.y+bb.height/2+6);
+   t.setAttribute("class","num");t.textContent=n;
+   z.parentNode.appendChild(t);
+  }
+  z.onclick=()=>tap(z,n,i);
+ });
  palette.innerHTML="";
- Object.keys(d.colors).forEach(n=>{
-  let total=d.map.join("").split("").filter(c=>c===n).length;
-  let done=[...filled].filter(k=>d.map[k.split(",")[0]][k.split(",")[1]]===n).length;
-  let s=document.createElement("div");
-  s.className="swatch"+(sel===n?" sel":"")+(done===total?" done":"");
-  s.style.background=d.colors[n];s.textContent=n;
-  s.onclick=()=>{sel=n;draw()};
-  palette.appendChild(s)});
- grid.style.gridTemplateColumns=`repeat(${d.map[0].length},auto)`;
- grid.innerHTML="";
- d.map.forEach((row,y)=>row.split("").forEach((ch,x)=>{
-  let c=document.createElement("div"),key=y+","+x;
-  if(ch==="."){c.className="cell empty"}
-  else if(filled.has(key)){c.className="cell filled";c.style.background=d.colors[ch]}
-  else{c.className="cell";c.textContent=ch;c.onclick=()=>tap(c,ch,key)}
-  grid.appendChild(c)}));
+ Object.keys(s.colors).forEach(n=>{
+  let total=zones.filter(z=>z.dataset.n===n).length;
+  let done=zones.filter((z,i)=>z.dataset.n===n&&filled.has(i)).length;
+  let d=document.createElement("div");
+  d.className="swatch"+(sel===n?" sel":"")+(done===total?" done":"");
+  d.style.background=s.colors[n];d.textContent=n;
+  d.onclick=()=>{sel=n;draw()};
+  palette.appendChild(d)});
 }
-function tap(cell,ch,key){
- if(!sel){msg.textContent="Choisis d'abord une couleur en haut";return}
- if(sel!==ch){
-  cell.classList.remove("shake");void cell.offsetWidth;cell.classList.add("shake");
-  msg.textContent="Ce n'est pas le bon numéro";return}
- filled.add(key);msg.textContent=DRAWINGS[idx].name;draw();
- let total=DRAWINGS[idx].map.join("").split("").filter(c=>c!==".").length;
+function tap(zone,n,i){
+ if(filled.has(i))return;
+ if(!sel){msg.textContent="Choisis d'abord une couleur en bas";return}
+ if(sel!==n){msg.textContent="Ce n'est pas le bon numéro";return}
+ filled.add(i);msg.textContent="";draw();
+ let total=canvas.querySelectorAll(".zone").length;
  if(filled.size===total)
-  msg.innerHTML='🎉 Dessin terminé ! <button onclick="next()">Dessin suivant →</button>';
+  msg.innerHTML='🎉 Tableau terminé ! <button onclick="next()">Tableau suivant →</button>';
 }
 load();
 </script>
