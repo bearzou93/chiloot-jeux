@@ -87,10 +87,12 @@ function feuille(x,y,long,angle,i){
  return s;
 }
 function fond(fam1,fam2){
+ // fond en écailles rondes qui se chevauchent, pas de grille
  let s="";
- for(let r=0;r<6;r++)for(let c=-1;c<9;c++){
-  s+=Poly([[c*50,r*50],[c*50+50,r*50],[c*50,r*50+50]],pick(fam1,r*2+c+4));
-  s+=Poly([[c*50+50,r*50],[c*50+50,r*50+50],[c*50,r*50+50]],pick(fam2,r+c*2+3));
+ for(let r=0;r<7;r++)for(let c=-1;c<9;c++){
+  let x=c*56+(r%2)*28,y=r*46;
+  s+=C(x,y,34,pick((r+c)%2?fam1:fam2,r*2+c+3));
+  s+=C(x,y,20,pick((r+c)%2?fam2:fam1,r+c+2));
  }
  return s;
 }
