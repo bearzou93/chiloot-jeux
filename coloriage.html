@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:8px 6px 126px;text-align:center;user-select:none;
-background:radial-gradient(circle at 20% 0%,#7b2ff7 0,transparent 45%),radial-gradient(circle at 90% 20%,#f107a3 0,transparent 40%),linear-gradient(180deg,#1b0b3b,#3a1c71 55%,#11998e)}
+background:linear-gradient(180deg,#0f2027,#203a43 55%,#2c5364)}
 .top{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px auto}
 h1{font-size:22px;letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
 button{border:0;border-radius:12px;padding:8px 13px;font-size:14px;font-weight:bold;color:#fff;cursor:pointer;
@@ -15,14 +15,14 @@ background:linear-gradient(180deg,#ffb347,#ff7b00);box-shadow:0 4px 0 #b35400}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #b35400}
 .box{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:5px 14px;font-weight:bold}
 #canvas{background:#fff;border-radius:18px;padding:6px;margin:auto;box-shadow:0 18px 36px rgba(0,0,0,.45);
-width:min(98vw,940px,calc((100vh - 205px)*1.333))}
+width:min(98vw,1120px,calc((100vh - 205px)*1.6))}
 svg{width:100%;height:auto;display:block}
 .zone{fill:#fff;stroke:#333;stroke-width:1.1;cursor:pointer;transition:fill .3s}
 .num{font-size:9px;font-weight:bold;fill:#999;text-anchor:middle;pointer-events:none;font-family:Arial}
 @keyframes flash{0%,100%{fill:#fff}50%{fill:#ffe600}}
 .hint{animation:flash .35s 4}
 #palette{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
-max-height:106px;overflow-y:auto;padding:8px;background:rgba(20,8,50,.95);border-top:3px solid rgba(255,255,255,.4)}
+max-height:106px;overflow-y:auto;padding:8px;background:rgba(10,25,32,.96);border-top:3px solid rgba(255,255,255,.4)}
 .swatch{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:3px solid rgba(255,255,255,.75);cursor:pointer;
 display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:bold;color:#fff;
 text-shadow:0 1px 3px rgba(0,0,0,.7);box-shadow:0 4px 8px rgba(0,0,0,.4)}
@@ -88,9 +88,9 @@ function feuille(x,y,long,angle,i){
 }
 function fond(fam1,fam2){
  let s="";
- for(let r=0;r<6;r++)for(let c=0;c<8;c++){
-  s+=Poly([[c*50,r*50],[c*50+50,r*50],[c*50,r*50+50]],pick(fam1,r*2+c+2));
-  s+=Poly([[c*50+50,r*50],[c*50+50,r*50+50],[c*50,r*50+50]],pick(fam2,r+c*2+1));
+ for(let r=0;r<6;r++)for(let c=-1;c<9;c++){
+  s+=Poly([[c*50,r*50],[c*50+50,r*50],[c*50,r*50+50]],pick(fam1,r*2+c+4));
+  s+=Poly([[c*50+50,r*50],[c*50+50,r*50+50],[c*50,r*50+50]],pick(fam2,r+c*2+3));
  }
  return s;
 }
@@ -111,20 +111,15 @@ function papillon(){
  let bas="M200,164 C258,150 338,174 352,226 C362,272 278,298 238,254 C216,231 204,196 200,164 Z";
  s+=aile(haut,200,142,344,62,[F.rouge,F.rose,F.violet,F.orange]);
  s+=aile(bas,200,168,326,240,[F.violet,F.bleu,F.turq,F.rose]);
- // cellules et pois à l'intérieur des ailes
- let cellules=[
-  [262,58,15],[302,46,14],[338,72,14],[248,92,14],[288,84,14],[326,104,13],[352,122,11],
+ let cellules=[[262,58,15],[302,46,14],[338,72,14],[248,92,14],[288,84,14],[326,104,13],[352,122,11],
   [252,126,13],[292,120,13],[326,142,11],[232,108,11],[268,148,11],
-  [258,196,14],[298,192,14],[332,210,12],[252,230,13],[292,228,13],[324,244,11],
-  [262,262,11],[300,264,10],[232,210,11]
- ];
+  [258,196,14],[298,192,14],[332,210,12],[252,230,13],[292,228,13],[324,244,11],[262,262,11],[300,264,10],[232,210,11]];
  cellules.forEach((b,i)=>{
   s+=C(b[0],b[1],b[2],pick(i%3?F.jaune:F.rose,i+1));
   s+=C(400-b[0],b[1],b[2],pick(i%3?F.orange:F.violet,i+2));
  });
  for(let i=0;i<9;i++)s+=E(200,118+i*19,10,11,pick(F.neutre,i+2));
- s+=C(200,96,14,72);
- s+=C(180,64,8,30);s+=C(220,64,8,30);
+ s+=C(200,96,14,72);s+=C(180,64,8,30);s+=C(220,64,8,30);
  s+=C(164,40,7,46);s+=C(236,40,7,46);
  return s;
 }
@@ -141,11 +136,8 @@ function roses(){
  let s=fond(F.bleu,F.turq);
  s+=feuille(55,60,130,40,1)+feuille(345,55,130,140,3)+feuille(50,248,135,-40,5)
    +feuille(350,250,135,220,2)+feuille(200,288,140,0,4)+feuille(200,16,130,180,6);
- s+=rose(112,102,86,F.rouge,0);
- s+=rose(292,94,76,F.violet,2);
- s+=rose(205,208,92,F.rose,4);
- s+=rose(74,226,48,F.orange,1);
- s+=rose(330,218,50,F.rouge,3);
+ s+=rose(112,102,86,F.rouge,0);s+=rose(292,94,76,F.violet,2);
+ s+=rose(205,208,92,F.rose,4);s+=rose(74,226,48,F.orange,1);s+=rose(330,218,50,F.rouge,3);
  [[160,36],[245,38],[34,158],[366,152]].forEach((b,i)=>s+=C(b[0],b[1],12,pick(F.jaune,i+1)));
  [[200,138],[124,268],[280,268]].forEach((b,i)=>s+=C(b[0],b[1],10,pick(F.neutre,i+1)));
  return s;
@@ -162,10 +154,165 @@ function lotus(){
  s+=C(cx,cy,13,29);s+=C(cx,cy,6,32);
  return s;
 }
+function colibri(){
+ let s=fond(F.vert,F.turq);
+ s+=feuille(40,40,140,35,1)+feuille(370,45,140,145,3)+feuille(380,265,140,215,2);
+ // grande fleur tropicale
+ for(let i=0;i<10;i++)s+=petale(95,215,58,20,52,i*Math.PI/5,pick(i%2?F.rouge:F.orange,i+1));
+ for(let i=0;i<10;i++)s+=petale(95,215,34,14,34,(i+.5)*Math.PI/5,pick(F.rose,i+1));
+ s+=C(95,215,20,30);s+=C(95,215,10,32);
+ for(let i=0;i<6;i++)s+=C(120+i*16,185-i*9,7,pick(F.jaune,i+1));
+ // colibri : queue, corps, aile en plumes, tête, long bec
+ for(let i=0;i<5;i++)s+=Poly([[300,168],[392,205+i*16],[398,222+i*16],[312,190]],pick(F.bleu,i+2));
+ s+=E(282,138,62,38,pick(F.turq,3),-28);
+ s+=E(268,150,44,26,pick(F.vert,3),-28);
+ for(let i=0;i<7;i++)s+=E(300-i*4,96-i*3,15,42,pick(i%2?F.violet:F.bleu,i+1),32-i*7);
+ s+=C(224,104,27,pick(F.turq,4));s+=C(218,112,16,pick(F.rose,3));
+ s+=Poly([[202,108],[128,150],[200,122]],72);
+ s+=C(220,98,7,72);
+ [[330,60],[365,95],[60,90]].forEach((f,k)=>{
+  for(let i=0;i<6;i++)s+=petale(f[0],f[1],15,8,12,i*Math.PI/3,pick(F.rose,i+k));
+  s+=C(f[0],f[1],8,30);
+ });
+ return s;
+}
+function tournesol(cx,cy,r,seed){
+ let s="";
+ for(let i=0;i<16;i++)s+=petale(cx,cy,r*.82,r*.20,r*.42,i*Math.PI/8+seed,pick(F.jaune,i+1));
+ for(let i=0;i<16;i++)s+=petale(cx,cy,r*.58,r*.16,r*.30,(i+.5)*Math.PI/8,pick(F.orange,i+1));
+ s+=C(cx,cy,r*.48,pick(F.neutre,4));
+ for(let i=0;i<10;i++){let a=i*Math.PI/5;s+=C(cx+Math.cos(a)*r*.3,cy+Math.sin(a)*r*.3,r*.11,pick(F.orange,i+3))}
+ s+=C(cx,cy,r*.16,pick(F.neutre,6));
+ return s;
+}
+function tournesols(){
+ let s=fond(F.bleu,F.violet);
+ for(let i=0;i<5;i++)s+=Poly([[185+i*8,300],[120+i*42,150],[132+i*42,150],[200+i*8,300]],pick(F.vert,i+2));
+ s+=tournesol(88,92,62,0);s+=tournesol(205,66,72,1);s+=tournesol(322,92,62,2);
+ s+=tournesol(140,158,50,3);s+=tournesol(272,158,50,4);
+ // vase en bandes
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++)
+  s+=Poly([[150+c*25+r*4,212+r*22],[175+c*25+r*4,212+r*22],[172+c*25+r*4,234+r*22],[153+c*25+r*4,234+r*22]],pick(F.turq,r+c+1));
+ return s;
+}
+function nuit(){
+ let s=fond(F.bleu,F.violet);
+ // tourbillons
+ [[110,80],[265,62],[340,130]].forEach((c,k)=>{
+  for(let i=0;i<12;i++)s+=secteur(c[0],c[1],34,52,i*Math.PI/6,(i+1)*Math.PI/6,pick(F.turq,i+k));
+  for(let i=0;i<10;i++)s+=secteur(c[0],c[1],16,32,i*Math.PI/5,(i+1)*Math.PI/5,pick(F.bleu,i+1));
+  s+=C(c[0],c[1],15,pick(F.jaune,k+1));
+ });
+ [[40,45],[180,35],[390,45],[55,150],[205,125]].forEach((b,i)=>{
+  for(let j=0;j<6;j++)s+=petale(b[0],b[1],13,6,11,j*Math.PI/3,pick(F.jaune,j+i));
+  s+=C(b[0],b[1],7,29);
+ });
+ s+=C(368,52,26,28);s+=C(356,46,22,pick(F.bleu,5));
+ // cyprès et village
+ for(let i=0;i<6;i++)s+=E(52,250-i*30,24-i*2,34,pick(F.vert,i+3));
+ for(let i=0;i<6;i++){
+  let x=110+i*48;
+  s+=Poly([[x,300],[x,248],[x+42,248],[x+42,300]],pick(F.neutre,i+1));
+  s+=Poly([[x-4,248],[x+21,224],[x+46,248]],pick(F.rouge,i+3));
+  s+=C(x+21,268,8,pick(F.jaune,i+1));
+ }
+ return s;
+}
+function vague(){
+ let s=fond(F.turq,F.bleu);
+ // grande vague en bandes courbes
+ for(let i=0;i<7;i++)
+  s+=P(`M-30,${300-i*16} C80,${210-i*22} 120,${70+i*8} 225,${62+i*14} C300,${68+i*14} 330,${130+i*12} 300,${185+i*10} L430,${300-i*16} Z`,
+   pick(i%2?F.bleu:F.turq,i+1),70,262-i*18);
+ // écume
+ let ecume=[[225,58,20],[262,66,17],[292,88,16],[306,118,15],[300,150,14],[185,66,16],[148,88,14],[118,118,13],[330,150,12],[345,185,12]];
+ ecume.forEach((b,i)=>s+=C(b[0],b[1],b[2],pick(F.neutre,i)));
+ // mont Fuji au loin et barques
+ s+=Poly([[300,205],[355,140],[410,205]],pick(F.violet,3));
+ s+=Poly([[338,162],[355,140],[372,162],[355,172]],29);
+ [[90,262],[300,268]].forEach((b,k)=>{
+  s+=Poly([[b[0]-42,b[1]],[b[0]+42,b[1]],[b[0]+26,b[1]+20],[b[0]-26,b[1]+20]],pick(F.neutre,k+4));
+  s+=Poly([[b[0],b[1]-42],[b[0],b[1]],[b[0]+30,b[1]]],pick(F.rose,k+1));
+ });
+ return s;
+}
+function eiffel(){
+ let s=fond(F.rose,F.violet);
+ s+=C(345,58,34,29);s+=C(345,58,22,30);
+ for(let i=0;i<8;i++)s+=petale(345,58,46,8,15,i*Math.PI/4,pick(F.orange,i+1));
+ // tour en treillis
+ let niveaux=[[200,18,10],[200,78,26],[200,140,48],[200,205,78],[200,282,118]];
+ for(let i=0;i<niveaux.length-1;i++){
+  let [x1,y1,w1]=niveaux[i],[x2,y2,w2]=niveaux[i+1];
+  for(let c=0;c<4;c++){
+   let xa=x1-w1+c*w1/2,xb=x1-w1+(c+1)*w1/2,xc=x2-w2+c*w2/2,xd=x2-w2+(c+1)*w2/2;
+   s+=Poly([[xa,y1],[xb,y1],[xc,y2]],pick(F.neutre,i+c+2));
+   s+=Poly([[xb,y1],[xd,y2],[xc,y2]],pick(F.orange,i+c+3));
+  }
+ }
+ s+=Poly([[82,282],[200,205],[318,282],[262,282],[200,238],[138,282]],pick(F.neutre,5));
+ // sol et arbres
+ for(let c=0;c<8;c++)s+=Poly([[c*50-40,282],[c*50+10,282],[c*50,300],[c*50-50,300]],pick(F.vert,c+2));
+ [[30,250],[370,250],[75,262],[325,262]].forEach((b,k)=>{
+  for(let i=0;i<6;i++)s+=petale(b[0],b[1],20,11,17,i*Math.PI/3,pick(F.vert,i+k+1));
+  s+=C(b[0],b[1],10,pick(F.vert,k+4));
+ });
+ return s;
+}
+function fruit(cx,cy,r,fam,seed){
+ let s=C(cx,cy,r,pick(fam,seed+3));
+ for(let i=0;i<10;i++)s+=secteur(cx,cy,r*.22,r*.86,i*Math.PI/5+seed,(i+1)*Math.PI/5+seed,pick(fam,i+seed));
+ s+=C(cx,cy,r*.2,pick(F.neutre,1));
+ return s;
+}
+function agrumes(){
+ let s=fond(F.vert,F.turq);
+ s+=feuille(45,45,150,35,1)+feuille(360,40,150,145,3)+feuille(40,262,150,-35,2)+feuille(365,265,150,215,4);
+ s+=fruit(105,105,72,F.orange,0);
+ s+=fruit(295,98,66,F.jaune,2);
+ s+=fruit(200,205,80,F.orange,4);
+ s+=fruit(78,228,46,F.jaune,1);
+ s+=fruit(330,222,48,F.rouge,3);
+ [[200,52],[42,165],[362,160]].forEach((b,i)=>s+=C(b[0],b[1],13,pick(F.rose,i+1)));
+ return s;
+}
+function chouette(){
+ let s=fond(F.violet,F.bleu);
+ s+=C(352,52,28,29);s+=C(352,52,18,30);
+ // oreilles et corps en couches
+ s+=Poly([[118,78],[150,18],[182,66]],pick(F.neutre,4));
+ s+=Poly([[282,78],[250,18],[218,66]],pick(F.neutre,5));
+ [1,.86,.72,.58].forEach((k,i)=>s+=E(200,158,108*k,132*k,pick([F.neutre,F.orange,F.rose,F.violet][i],i+2)));
+ // plumes en écailles
+ for(let r=0;r<5;r++)for(let c=0;c<5;c++)
+  s+=C(140+c*30+(r%2)*15,178+r*24,15,pick(r%2?F.turq:F.rose,r+c+1));
+ // ailes
+ for(let i=0;i<6;i++){
+  s+=E(104,140+i*24,20,30,pick(F.violet,i+1),18);
+  s+=E(296,140+i*24,20,30,pick(F.violet,i+2),-18);
+ }
+ // grands yeux
+ [[158,105],[242,105]].forEach((b,k)=>{
+  s+=C(b[0],b[1],36,pick(F.neutre,1));s+=C(b[0],b[1],25,pick(F.jaune,k+2));
+  s+=C(b[0],b[1],14,pick(F.turq,k+3));s+=C(b[0],b[1],7,72);
+ });
+ s+=Poly([[186,138],[214,138],[200,158]],pick(F.orange,4));
+ // branche et feuilles
+ for(let c=0;c<7;c++)s+=Poly([[20+c*55,286],[75+c*55,282],[75+c*55,298],[20+c*55,300]],pick(F.neutre,c+2));
+ s+=feuille(55,268,100,-25,2)+feuille(348,268,100,205,3);
+ return s;
+}
 const SCENES=[
 {name:"Papillon",svg:papillon()},
 {name:"Roses",svg:roses()},
-{name:"Lotus mandala",svg:lotus()}
+{name:"Lotus mandala",svg:lotus()},
+{name:"Colibri",svg:colibri()},
+{name:"Tournesols",svg:tournesols()},
+{name:"Nuit étoilée",svg:nuit()},
+{name:"La Vague",svg:vague()},
+{name:"Tour Eiffel",svg:eiffel()},
+{name:"Agrumes",svg:agrumes()},
+{name:"Chouette",svg:chouette()}
 ];
 let idx=0,sel=null,filled=new Set();
 const canvas=document.getElementById("canvas"),palette=document.getElementById("palette"),msg=document.getElementById("msg");
@@ -185,8 +332,8 @@ function hint(){
 }
 function draw(){
  let s=SCENES[idx];
- document.getElementById("name").textContent=s.name;
- canvas.innerHTML=`<svg viewBox="0 0 400 300">${s.svg}</svg>`;
+ document.getElementById("name").textContent=s.name+" ("+(idx+1)+"/"+SCENES.length+")";
+ canvas.innerHTML=`<svg viewBox="-40 0 480 300">${s.svg}</svg>`;
  let zones=[...canvas.querySelectorAll(".zone")];
  document.getElementById("pct").textContent=filled.size+"/"+zones.length+" zones · "+Math.round(filled.size/zones.length*100)+"%";
  zones.forEach((z,i)=>{
