@@ -6,34 +6,34 @@
 <title>Coloriage par numéro - Chiloot</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:14px 10px 190px;text-align:center;user-select:none;
+body{font-family:Arial,sans-serif;color:#fff;min-height:100vh;padding:8px 6px 126px;text-align:center;user-select:none;
 background:radial-gradient(circle at 20% 0%,#7b2ff7 0,transparent 45%),radial-gradient(circle at 90% 20%,#f107a3 0,transparent 40%),linear-gradient(180deg,#1b0b3b,#3a1c71 55%,#11998e)}
-h1{font-size:32px;letter-spacing:1px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
-.top{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px auto}
-button{border:0;border-radius:14px;padding:10px 16px;font-size:16px;font-weight:bold;color:#fff;cursor:pointer;
-background:linear-gradient(180deg,#ffb347,#ff7b00);box-shadow:0 5px 0 #b35400}
-button:active{transform:translateY(3px);box-shadow:0 2px 0 #b35400}
-.box{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.5);border-radius:14px;padding:6px 16px;font-weight:bold}
-#canvas{background:#fff;border-radius:22px;padding:8px;max-width:560px;margin:auto;box-shadow:0 18px 36px rgba(0,0,0,.45)}
+.top{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px auto}
+h1{font-size:22px;letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+button{border:0;border-radius:12px;padding:8px 13px;font-size:14px;font-weight:bold;color:#fff;cursor:pointer;
+background:linear-gradient(180deg,#ffb347,#ff7b00);box-shadow:0 4px 0 #b35400}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b35400}
+.box{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:5px 14px;font-weight:bold}
+#canvas{background:#fff;border-radius:18px;padding:6px;width:min(98vw,940px);margin:auto;box-shadow:0 18px 36px rgba(0,0,0,.45)}
 svg{width:100%;height:auto;display:block}
-.zone{fill:#fff;stroke:#333;stroke-width:1.2;cursor:pointer;transition:fill .3s}
+.zone{fill:#fff;stroke:#333;stroke-width:1.1;cursor:pointer;transition:fill .3s}
 .num{font-size:9px;font-weight:bold;fill:#999;text-anchor:middle;pointer-events:none;font-family:Arial}
 @keyframes flash{0%,100%{fill:#fff}50%{fill:#ffe600}}
 .hint{animation:flash .35s 4}
 #palette{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
-max-height:168px;overflow-y:auto;padding:10px;background:rgba(20,8,50,.95);border-top:3px solid rgba(255,255,255,.4)}
+max-height:106px;overflow-y:auto;padding:8px;background:rgba(20,8,50,.95);border-top:3px solid rgba(255,255,255,.4)}
 .swatch{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:3px solid rgba(255,255,255,.75);cursor:pointer;
 display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:bold;color:#fff;
 text-shadow:0 1px 3px rgba(0,0,0,.7);box-shadow:0 4px 8px rgba(0,0,0,.4)}
 .swatch.sel{border-color:#ffe600;transform:scale(1.18)}
 .swatch.done{opacity:.15;pointer-events:none}
-#msg{font-size:21px;font-weight:bold;min-height:28px;margin-top:12px}
+#msg{font-size:20px;font-weight:bold;min-height:26px;margin-top:8px}
 a{color:#fff}
 </style>
 </head>
 <body>
-<h1>🎨 COLORIAGE</h1>
 <div class="top">
+<h1>🎨 COLORIAGE</h1>
 <button onclick="prev()">← Tableau</button>
 <div class="box"><span id="name"></span> · <span id="pct">0%</span></div>
 <button onclick="hint()">💡 Indice</button>
@@ -45,7 +45,6 @@ a{color:#fff}
 <p><a href="/">← Retour au menu</a></p>
 <div id="palette"></div>
 <script>
-// 72 teintes franches : 9 familles x 8 nuances, du clair au foncé pétard
 const FAMILLES=[
  {nom:"bleu",h:222,s:95},{nom:"turq",h:178,s:90},{nom:"vert",h:128,s:75},
  {nom:"jaune",h:50,s:100},{nom:"orange",h:26,s:100},{nom:"rouge",h:358,s:95},
@@ -61,7 +60,7 @@ FAMILLES.forEach((fam,fi)=>{
 });
 function pick(fam,i){return fam[Math.abs(i)%fam.length]}
 function C(x,y,r,n){return `<circle class="zone" data-n="${n}" data-x="${x}" data-y="${y+3}" cx="${x}" cy="${y}" r="${r}"/>`}
-function P(d,n,x,y){return `<path class="zone" data-n="${n}" data-x="${x}" data-y="${y}" d="${d}"/>`}
+function P(d,n,x,y,tr){return `<path class="zone" data-n="${n}" data-x="${x}" data-y="${y}" d="${d}" ${tr?`transform="${tr}"`:""}/>`}
 function Poly(pts,n){
  let x=pts.reduce((a,p)=>a+p[0],0)/pts.length,y=pts.reduce((a,p)=>a+p[1],0)/pts.length;
  return P("M"+pts.map(p=>p.join(",")).join(" L")+" Z",n,x,y+3);
@@ -94,65 +93,64 @@ function fond(fam1,fam2){
  }
  return s;
 }
+function aile(d,cx,cy,lx,ly,fams){
+ let s="";
+ [1,.86,.72,.58,.44,.30].forEach((k,i)=>{
+  let tr=`translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})`;
+  let trM=`translate(400 0) scale(-1 1) ${tr}`;
+  let x=cx+(lx-cx)*k,y=cy+(ly-cy)*k;
+  s+=P(d,pick(fams[i%fams.length],i+1),x,y+3,tr);
+  s+=P(d,pick(fams[i%fams.length],i+2),400-x,y+3,trM);
+ });
+ return s;
+}
 function papillon(){
  let s=fond(F.bleu,F.turq);
- s+=feuille(55,255,110,-35,2)+feuille(345,255,110,215,4)+feuille(50,45,90,35,6)+feuille(350,45,90,145,1);
- let haut=[[200,135],[215,55],[265,32],[325,48],[355,92],[338,140],[285,158],[228,150]];
- let bas=[[200,165],[228,150],[292,160],[330,198],[315,248],[258,262],[218,225]];
- [haut,bas].forEach((pts,w)=>{
-  for(let i=1;i<pts.length-1;i++){
-   let tri=[pts[0],pts[i],pts[i+1]];
-   s+=Poly(tri,pick(w?F.bleu:F.rouge,i+1));
-   s+=Poly(tri.map(p=>[400-p[0],p[1]]),pick(w?F.violet:F.rose,i+2));
-   let mid=tri.map(p=>[200+(p[0]-200)*.55,150+(p[1]-150)*.55]);
-   s+=Poly(mid,pick(w?F.turq:F.violet,i+2));
-   s+=Poly(mid.map(p=>[400-p[0],p[1]]),pick(w?F.bleu:F.orange,i+1));
-  }
- });
- [[300,80,15],[262,105,11],[330,120,10],[285,205,13],[250,232,10]].forEach((b,i)=>{
+ let haut="M200,140 C218,48 300,4 356,34 C398,56 384,142 300,164 C256,175 212,166 200,140 Z";
+ let bas="M200,164 C258,150 338,174 352,226 C362,272 278,298 238,254 C216,231 204,196 200,164 Z";
+ s+=aile(haut,200,142,344,62,[F.rouge,F.rose,F.violet,F.orange]);
+ s+=aile(bas,200,168,326,240,[F.violet,F.bleu,F.turq,F.rose]);
+ [[348,52,14],[302,88,11],[360,108,10],[322,232,13],[278,262,10]].forEach((b,i)=>{
   s+=C(b[0],b[1],b[2],pick(F.jaune,i+1));
   s+=C(400-b[0],b[1],b[2],pick(F.jaune,i+3));
  });
- for(let i=0;i<7;i++)s+=E(200,118+i*20,13,12,pick(F.neutre,i+2));
- s+=C(200,92,17,72);s+=C(188,62,8,30);s+=C(212,62,8,30);
- s+=C(178,44,6,46);s+=C(222,44,6,46);
- [[95,272],[305,272]].forEach((f,k)=>{
-  for(let i=0;i<6;i++)s+=petale(f[0],f[1],16,8,13,i*Math.PI/3,pick(F.rose,i+k));
-  s+=C(f[0],f[1],8,30);
- });
+ for(let i=0;i<9;i++)s+=E(200,118+i*19,10,11,pick(F.neutre,i+2));
+ s+=C(200,96,14,72);
+ s+=C(180,64,8,30);s+=C(220,64,8,30);
+ s+=C(164,40,7,46);s+=C(236,40,7,46);
  return s;
 }
 function rose(cx,cy,r,fam,seed){
  let s="";
- for(let i=0;i<10;i++)s+=petale(cx,cy,r*.78,r*.30,r*.42,i*Math.PI/5+seed,pick(fam,i+seed));
- for(let i=0;i<10;i++)s+=secteur(cx,cy,r*.48,r*.72,i*Math.PI/5+seed,(i+1)*Math.PI/5+seed,pick(fam,i+1));
- for(let i=0;i<8;i++)s+=petale(cx,cy,r*.38,r*.20,r*.30,i*Math.PI/4-seed,pick(fam,i+2));
- for(let i=0;i<8;i++)s+=secteur(cx,cy,r*.16,r*.34,i*Math.PI/4,(i+1)*Math.PI/4,pick(fam,i+3));
+ for(let i=0;i<12;i++)s+=petale(cx,cy,r*.78,r*.27,r*.40,i*Math.PI/6+seed,pick(fam,i+seed));
+ for(let i=0;i<12;i++)s+=secteur(cx,cy,r*.48,r*.72,i*Math.PI/6+seed,(i+1)*Math.PI/6+seed,pick(fam,i+1));
+ for(let i=0;i<10;i++)s+=petale(cx,cy,r*.38,r*.18,r*.28,i*Math.PI/5-seed,pick(fam,i+2));
+ for(let i=0;i<10;i++)s+=secteur(cx,cy,r*.16,r*.34,i*Math.PI/5,(i+1)*Math.PI/5,pick(fam,i+3));
  s+=C(cx,cy,r*.17,pick(fam,seed+4));s+=C(cx,cy,r*.08,pick(F.jaune,seed+2));
  return s;
 }
 function roses(){
  let s=fond(F.bleu,F.turq);
- s+=feuille(60,70,120,40,1)+feuille(340,65,120,140,3)+feuille(55,240,125,-40,5)
-   +feuille(345,242,125,220,2)+feuille(200,282,130,0,4)+feuille(200,24,120,180,6);
- s+=rose(118,105,72,F.rouge,0);
- s+=rose(288,98,64,F.violet,2);
- s+=rose(205,205,80,F.rose,4);
- s+=rose(82,222,42,F.orange,1);
- s+=rose(325,215,44,F.rouge,3);
- [[160,42],[245,45],[42,158],[360,155]].forEach((b,i)=>s+=C(b[0],b[1],11,pick(F.jaune,i+1)));
- [[200,140],[130,262],[275,262]].forEach((b,i)=>s+=C(b[0],b[1],9,pick(F.neutre,i+1)));
+ s+=feuille(55,60,130,40,1)+feuille(345,55,130,140,3)+feuille(50,248,135,-40,5)
+   +feuille(350,250,135,220,2)+feuille(200,288,140,0,4)+feuille(200,16,130,180,6);
+ s+=rose(112,102,86,F.rouge,0);
+ s+=rose(292,94,76,F.violet,2);
+ s+=rose(205,208,92,F.rose,4);
+ s+=rose(74,226,48,F.orange,1);
+ s+=rose(330,218,50,F.rouge,3);
+ [[160,36],[245,38],[34,158],[366,152]].forEach((b,i)=>s+=C(b[0],b[1],12,pick(F.jaune,i+1)));
+ [[200,138],[124,268],[280,268]].forEach((b,i)=>s+=C(b[0],b[1],10,pick(F.neutre,i+1)));
  return s;
 }
 function lotus(){
  let s=fond(F.violet,F.bleu),cx=200,cy=150;
- for(let i=0;i<32;i++)s+=secteur(cx,cy,128,146,i*Math.PI/16,(i+1)*Math.PI/16,pick(i%2?F.jaune:F.turq,i));
- for(let i=0;i<16;i++)s+=petale(cx,cy,108,15,27,i*Math.PI/8,pick(F.violet,i));
- for(let i=0;i<16;i++)s+=petale(cx,cy,82,13,24,(i+.5)*Math.PI/8,pick(F.rose,i));
- for(let i=0;i<24;i++){let a=i*Math.PI/12;s+=C(cx+Math.cos(a)*58,cy+Math.sin(a)*58,6,pick(F.turq,i))}
- for(let i=0;i<12;i++)s+=petale(cx,cy,40,11,20,i*Math.PI/6,pick(F.rouge,i+1));
- for(let i=0;i<8;i++)s+=petale(cx,cy,20,8,14,(i+.5)*Math.PI/4,pick(F.orange,i+1));
- for(let i=0;i<16;i++){let a=(i+.5)*Math.PI/8;s+=C(cx+Math.cos(a)*118,cy+Math.sin(a)*118,5,pick(F.neutre,i))}
+ for(let i=0;i<36;i++)s+=secteur(cx,cy,130,148,i*Math.PI/18,(i+1)*Math.PI/18,pick(i%2?F.jaune:F.turq,i));
+ for(let i=0;i<18;i++)s+=petale(cx,cy,110,14,27,i*Math.PI/9,pick(F.violet,i));
+ for(let i=0;i<18;i++)s+=petale(cx,cy,84,12,24,(i+.5)*Math.PI/9,pick(F.rose,i));
+ for(let i=0;i<28;i++){let a=i*Math.PI/14;s+=C(cx+Math.cos(a)*60,cy+Math.sin(a)*60,6,pick(F.turq,i))}
+ for(let i=0;i<14;i++)s+=petale(cx,cy,41,10,20,i*Math.PI/7,pick(F.rouge,i+1));
+ for(let i=0;i<10;i++)s+=petale(cx,cy,21,7,14,(i+.5)*Math.PI/5,pick(F.orange,i+1));
+ for(let i=0;i<18;i++){let a=(i+.5)*Math.PI/9;s+=C(cx+Math.cos(a)*120,cy+Math.sin(a)*120,5,pick(F.neutre,i))}
  s+=C(cx,cy,13,29);s+=C(cx,cy,6,32);
  return s;
 }
