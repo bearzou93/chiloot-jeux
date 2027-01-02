@@ -303,9 +303,22 @@ function chouette(){
  s+=feuille(55,268,100,-25,2)+feuille(348,268,100,205,3);
  return s;
 }
-const SCENES=[
+function licorne(){
+let s='';
+for(let i=0;i<6;i++){let y=i*48;s+=P(`M0,${y} Q100,${y-16} 200,${y} T400,${y} L400,${y+54} Q300,${y+38} 200,${y+54} T0,${y+54} Z`,pick(F.bleu,i+2),i%2?360:40,y+28);}s+=E(55,45,42,18,0,pick(F.neutre,1))+E(345,60,48,20,0,pick(F.neutre,1))+E(60,255,45,18,0,pick(F.neutre,1));
+s+=C(330,130,10,pick(F.jaune,4))+C(45,140,9,pick(F.jaune,4))+C(360,215,9,pick(F.rose,4));
+s+=P('M215,45 C285,55 320,120 305,200 C295,250 315,275 300,288 L235,288 C255,210 250,120 215,45 Z',pick(F.violet,4),275,150);
+s+=P('M200,40 C260,45 295,105 285,180 C278,235 295,265 282,288 L225,288 C240,205 235,115 200,40 Z',pick(F.rose,4),255,140);
+s+=P('M185,45 C235,55 262,110 255,175 C250,230 262,262 252,288 L205,288 C218,205 212,115 185,45 Z',pick(F.turq,4),232,150);
+s+=P('M150,60 C112,78 88,118 72,152 C60,178 76,200 106,205 C126,226 152,236 176,241 L186,288 L262,288 C252,205 258,128 232,84 C212,52 178,44 150,60 Z',pick(F.neutre,1),165,165);
+s+=P('M172,64 Q178,24 202,40 Q204,72 188,84 Z',pick(F.rose,3),188,62);
+s+=Poly([[148,66],[112,6],[172,48]],pick(F.jaune,5));
+s+=Poly([[136,44],[124,24],[156,38]],pick(F.orange,4));
+s+=C(142,132,8,pick(F.neutre,8))+C(112,178,13,pick(F.rose,2))+C(88,172,5,pick(F.rose,5));
+return s;
+}const SCENES=[
 {name:"Papillon",svg:papillon()},
-{name:"Roses",svg:roses()},
+{name:"Roses",svg:roses()},{name:"Licorne",svg:licorne()},
 {name:"Lotus mandala",svg:lotus()},
 {name:"Colibri",svg:colibri()},
 {name:"Tournesols",svg:tournesols()},
