@@ -92,7 +92,6 @@ function fond(fam1,fam2){
  for(let r=0;r<7;r++)for(let c=-1;c<8;c++){
   let x=c*56+(r%2)*28,y=r*46;
   s+=C(x,y,40,pick((r+c)%2?fam1:fam2,r*2+c+3));
-  s+=C(x,y,20,pick((r+c)%2?fam2:fam1,r+c+2));
  }
  return s;
 }
