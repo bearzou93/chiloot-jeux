@@ -6,17 +6,21 @@
 <title>Licorne</title>
 <style>
 body{margin:0;font-family:sans-serif;background:#f4f1ea;text-align:center}
-#wrap{max-width:760px;margin:0 auto;padding:10px}
-canvas{width:100%;height:auto;background:#fff;border-radius:12px;touch-action:manipulation}
+#wrap{max-width:820px;margin:0 auto;padding:10px}
+canvas{width:100%;height:auto;background:#fff;border-radius:12px;touch-action:none;cursor:grab}
 #pal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
-#pal button{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px #0004;font-weight:bold;cursor:pointer}
+#pal button{width:48px;height:48px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px #0004;font-weight:bold;cursor:pointer}
 #pal button.sel{border-color:#222;transform:scale(1.12)}
+.zoom button{font-size:20px;padding:4px 16px;margin:0 4px;border-radius:8px;border:1px solid #bbb;background:#fff;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="wrap">
 <h2>Licorne</h2>
 <div id="info">Chargement...</div>
+<p class="zoom">
+<button id="zm">−</button><button id="zp">+</button><button id="zr">Recentrer</button>
+</p>
 <canvas id="cv"></canvas>
 <div id="pal"></div>
 </div>
@@ -27,6 +31,7 @@ const ctx = cv.getContext('2d');
 const info = document.getElementById('info');
 let zones = [], palette = [], sel = 0, done = 0;
 let contourCv, fillCv, W, H;
+let zoom = 1, ox = 0, oy = 0;
 
 const img = new Image();
 img.onload = () => preparer();
@@ -45,13 +50,25 @@ function preparer(){
   for(let i = 0; i < W * H; i++){
     lum[i] = (data[i*4] + data[i*4+1] + data[i*4+2]) / 3;
   }
-  // contours
+  // trait = pixel sombre, puis epaissi pour fermer les contours ouverts
+  let trait = new Uint8Array(W * H);
+  for(let i = 0; i < W * H; i++) trait[i] = lum[i] <= 110 ? 1 : 0;
+  for(let passe = 0; passe < 2; passe++){
+    const t2 = new Uint8Array(trait);
+    for(let y = 1; y < H - 1; y++){
+      for(let x = 1; x < W - 1; x++){
+        const p = y * W + x;
+        if(trait[p-1] || trait[p+1] || trait[p-W] || trait[p+W]) t2[p] = 1;
+      }
+    }
+    trait = t2;
+  }
   contourCv = document.createElement('canvas');
   contourCv.width = W; contourCv.height = H;
   const cctx = contourCv.getContext('2d');
   const cimg = cctx.createImageData(W, H);
   for(let i = 0; i < W * H; i++){
-    if(lum[i] <= 90){
+    if(trait[i]){
       cimg.data[i*4] = 25; cimg.data[i*4+1] = 25; cimg.data[i*4+2] = 25;
       cimg.data[i*4+3] = 255;
     }
@@ -64,29 +81,29 @@ function preparer(){
   const brutes = [];
   const pile = [];
   for(let s = 0; s < W * H; s++){
-    if(lum[s] <= 90 || lab[s] !== -1) continue;
+    if(trait[s] || lab[s] !== -1) continue;
     const id = brutes.length;
     const pixels = [];
-    let sx = 0, sy = 0, r = 0, g = 0, b = 0;
+    let sx = 0, sy = 0, r = 0, g = 0, b = 0, nb = 0;
     pile.length = 0; pile.push(s); lab[s] = id;
     while(pile.length){
       const p = pile.pop();
       pixels.push(p);
       const x = p % W, y = (p / W) | 0;
       sx += x; sy += y;
-      r += data[p*4]; g += data[p*4+1]; b += data[p*4+2];
+      if(lum[p] > 110){ r += data[p*4]; g += data[p*4+1]; b += data[p*4+2]; nb++; }
       const voisins = [p-1, p+1, p-W, p+W];
       for(const q of voisins){
         if(q < 0 || q >= W * H) continue;
         if(Math.abs((q % W) - x) > 1) continue;
-        if(lum[q] > 90 && lab[q] === -1){ lab[q] = id; pile.push(q); }
+        if(!trait[q] && lab[q] === -1){ lab[q] = id; pile.push(q); }
       }
     }
     brutes.push({pixels, cx: sx/pixels.length, cy: sy/pixels.length,
-      moy: [r/pixels.length, g/pixels.length, b/pixels.length]});
+      moy: [r/Math.max(nb,1), g/Math.max(nb,1), b/Math.max(nb,1)]});
   }
   brutes.sort((a,b) => b.pixels.length - a.pixels.length);
-  zones = brutes.slice(1).filter(z => z.pixels.length >= 60);
+  zones = brutes.slice(1).filter(z => z.pixels.length >= 45);
   zones.forEach(z => { z.fait = false; });
   // regroupement en NB_COULEURS
   const tries = [...zones].sort((a,b) =>
@@ -111,7 +128,6 @@ function preparer(){
     });
   }
   palette = centres.map(c => 'rgb(' + c.map(v => Math.round(v)).join(',') + ')');
-  window._lab = lab; window._brutes = brutes;
   construirePalette();
   dessiner();
   majInfo();
@@ -131,16 +147,20 @@ function construirePalette(){
 }
 
 function dessiner(){
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, W, H);
+  ctx.setTransform(zoom, 0, 0, zoom, ox, oy);
   ctx.drawImage(fillCv, 0, 0);
   ctx.drawImage(contourCv, 0, 0);
-  ctx.fillStyle = '#222';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   zones.forEach(z => {
-    if(z.fait || z.pixels.length < 140) return;
-    const t = Math.max(11, Math.min(22, Math.sqrt(z.pixels.length) / 2.2));
+    if(z.fait) return;
+    const t = Math.max(13, Math.min(24, Math.sqrt(z.pixels.length) / 2));
     ctx.font = 'bold ' + t + 'px sans-serif';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.strokeText(z.couleur + 1, z.cx, z.cy);
+    ctx.fillStyle = '#222';
     ctx.fillText(z.couleur + 1, z.cx, z.cy);
   });
 }
@@ -150,10 +170,32 @@ function majInfo(){
     Math.round(done * 100 / zones.length) + '%';
 }
 
-cv.addEventListener('click', e => {
+document.getElementById('zp').onclick = () => { zoom = Math.min(4, zoom * 1.4); dessiner(); };
+document.getElementById('zm').onclick = () => { zoom = Math.max(1, zoom / 1.4); if(zoom === 1){ ox = 0; oy = 0; } dessiner(); };
+document.getElementById('zr').onclick = () => { zoom = 1; ox = 0; oy = 0; dessiner(); };
+
+let depart = null, bouge = false;
+cv.addEventListener('pointerdown', e => {
+  depart = {x: e.clientX, y: e.clientY, ox, oy};
+  bouge = false;
+});
+cv.addEventListener('pointermove', e => {
+  if(!depart) return;
   const rect = cv.getBoundingClientRect();
-  const x = Math.floor((e.clientX - rect.left) * W / rect.width);
-  const y = Math.floor((e.clientY - rect.top) * H / rect.height);
+  const dx = (e.clientX - depart.x) * W / rect.width;
+  const dy = (e.clientY - depart.y) * H / rect.height;
+  if(Math.abs(dx) + Math.abs(dy) > 6) bouge = true;
+  if(bouge && zoom > 1){ ox = depart.ox + dx; oy = depart.oy + dy; dessiner(); }
+});
+cv.addEventListener('pointerup', e => {
+  if(!depart || bouge){ depart = null; return; }
+  depart = null;
+  const rect = cv.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * W / rect.width;
+  const py = (e.clientY - rect.top) * H / rect.height;
+  const x = Math.floor((px - ox) / zoom);
+  const y = Math.floor((py - oy) / zoom);
+  if(x < 0 || y < 0 || x >= W || y >= H) return;
   const p = y * W + x;
   const z = zones.find(z => z.pixels.includes(p));
   if(!z || z.fait) return;
