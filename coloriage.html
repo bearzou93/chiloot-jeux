@@ -306,7 +306,7 @@ function chouette(){
 function licorne(){
 let s='',k=0;const N=()=>((k++*29)%72)+1;
 const mane='M245,18 Q150,-5 85,35 Q25,70 45,130 Q20,190 60,235 Q45,285 110,298 L215,298 Q185,230 200,165 Q175,95 205,45 Q225,22 245,18 Z';
-const head='M248,32 Q310,28 338,82 L378,142 Q390,168 358,176 L318,178 Q300,235 312,298 L208,298 Q212,220 198,150 Q195,70 248,32 Z';
+const head='M255,28 Q305,35 330,78 L372,138 Q384,162 356,170 L322,172 Q308,205 318,298 L215,298 Q220,225 205,155 Q200,60 255,28 Z';
 s+='<defs><clipPath id="clipM"><path d="'+mane+'"/></clipPath><clipPath id="clipH"><path d="'+head+'"/></clipPath></defs>';
 for(let r=0;r<6;r++)for(let c=0;c<8;c++){let x=c*50,y=r*50;s+=P('M'+x+','+y+' Q'+(x+25)+','+(y-14)+' '+(x+50)+','+y+' L'+(x+50)+','+(y+50)+' Q'+(x+25)+','+(y+36)+' '+x+','+(y+50)+' Z',N(),x+25,y+25);}
 s+='<g clip-path="url(#clipM)">';
@@ -314,12 +314,11 @@ for(let i=0;i<14;i++)for(let j=0;j<7;j++){let x=15+i*17,y=j*44,w1=Math.sin((j+i)
 s+='</g><g clip-path="url(#clipH)">';
 for(let r=0;r<10;r++)for(let c=0;c<6;c++){let x=195+c*34-r*3,y=22+r*29;s+=P('M'+x+','+y+' Q'+(x+17)+','+(y+12)+' '+(x+34)+','+y+' L'+(x+31)+','+(y+29)+' Q'+(x+15)+','+(y+41)+' '+(x-3)+','+(y+29)+' Z',N(),x+16,y+17);}
 s+='</g>';
-for(let i=0;i<7;i++){let t=i/7,x=252-52*t,y=42-36*t,w=22-16*t;s+=P('M'+x+','+y+' L'+(x+w)+','+(y+8)+' L'+(x+w-7)+','+(y-2)+' L'+(x-7)+','+(y-10)+' Z',N(),x+w/2-3,y-1);}
-s+=P('M232,48 Q212,14 236,6 Q254,20 246,52 Z',N(),236,32);
-s+=C(302,96,11,N());s+=C(302,96,5,N());s+=C(362,158,4,N());
+for(let i=0;i<6;i++){let t=i/6,x=282-34*t,y=36-34*t,w=20-14*t;s+=P('M'+x+','+y+' L'+(x+w)+','+(y+6)+' L'+(x+w-6)+','+(y-4)+' L'+(x-6)+','+(y-10)+' Z',N(),x+w/2-3,y-2);}
+s+=P('M240,50 Q222,16 246,8 Q262,24 252,54 Z',N(),244,34);
+s+=C(305,88,11,N());s+=C(305,88,5,N());s+=C(360,152,4,N());
 for(let i=0;i<12;i++){let x=330+(i%3)*24,y=205+Math.floor(i/3)*24;s+=C(x,y,7,N());}
 s+='<path d="'+mane+'" fill="none" stroke="#222" stroke-width="3" pointer-events="none"/><path d="'+head+'" fill="none" stroke="#222" stroke-width="3" pointer-events="none"/>';
-return s;}
 const SCENES=[
 {name:"Papillon",svg:papillon()},
 {name:"Roses",svg:roses()},{name:"Licorne",svg:licorne()},
