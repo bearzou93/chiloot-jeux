@@ -319,7 +319,7 @@ s+=P('M240,50 Q222,16 246,8 Q262,24 252,54 Z',N(),244,34);
 s+=C(305,88,11,N());s+=C(305,88,5,N());s+=C(360,152,4,N());
 for(let i=0;i<12;i++){let x=330+(i%3)*24,y=205+Math.floor(i/3)*24;s+=C(x,y,7,N());}
 s+='<path d="'+mane+'" fill="none" stroke="#222" stroke-width="3" pointer-events="none"/><path d="'+head+'" fill="none" stroke="#222" stroke-width="3" pointer-events="none"/>';
-const SCENES=[
+return s;const SCENES=[
 {name:"Papillon",svg:papillon()},
 {name:"Roses",svg:roses()},{name:"Licorne",svg:licorne()},
 {name:"Lotus mandala",svg:lotus()},
