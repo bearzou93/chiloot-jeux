@@ -96,7 +96,7 @@ function preparer(){
       for(const q of voisins){
         if(q < 0 || q >= W * H) continue;
         if(Math.abs((q % W) - x) > 1) continue;
-if(!trait[q] && lab[q] === -1 && Math.abs(data[q*4]-sr) + Math.abs(data[q*4+1]-sg) + Math.abs(data[q*4+2]-sb) < 55){ lab[q] = id; pile.push(q); }  }    
+if(!trait[q] && lab[q] === -1 && Math.abs(data[q*4]-sr) + Math.abs(data[q*4+1]-sg) + Math.abs(data[q*4+2]-sb) < 110){ lab[q] = id; pile.push(q); }  }    
     }
     brutes.push({pixels, cx: sx/pixels.length, cy: sy/pixels.length,
       moy: [r/Math.max(nb,1), g/Math.max(nb,1), b/Math.max(nb,1)]});
