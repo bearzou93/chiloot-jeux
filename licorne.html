@@ -25,7 +25,7 @@ canvas{width:100%;height:auto;background:#fff;border-radius:12px;touch-action:no
 <div id="pal"></div>
 </div>
 <script>
-const NB_COULEURS = 24;
+const NB_COULEURS = 50;
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 const info = document.getElementById('info');
@@ -84,7 +84,7 @@ function preparer(){
     if(trait[s] || lab[s] !== -1) continue;
     const id = brutes.length;
     const pixels = [];
-    let sx = 0, sy = 0, r = 0, g = 0, b = 0, nb = 0;
+    let sx = 0, sy = 0, r = 0, g = 0, b = 0, nb = 0;const sr = data[s*4], sg = data[s*4+1], sb = data[s*4+2];
     pile.length = 0; pile.push(s); lab[s] = id;
     while(pile.length){
       const p = pile.pop();
@@ -96,8 +96,7 @@ function preparer(){
       for(const q of voisins){
         if(q < 0 || q >= W * H) continue;
         if(Math.abs((q % W) - x) > 1) continue;
-        if(!trait[q] && lab[q] === -1){ lab[q] = id; pile.push(q); }
-      }
+if(!trait[q] && lab[q] === -1 && Math.abs(data[q*4]-sr) + Math.abs(data[q*4+1]-sg) + Math.abs(data[q*4+2]-sb) < 55){ lab[q] = id; pile.push(q); }      
     }
     brutes.push({pixels, cx: sx/pixels.length, cy: sy/pixels.length,
       moy: [r/Math.max(nb,1), g/Math.max(nb,1), b/Math.max(nb,1)]});
