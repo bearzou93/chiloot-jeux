@@ -62,9 +62,7 @@ FAMILLES.forEach((fam,fi)=>{
 function pick(fam,i){return fam[Math.abs(i)%fam.length]}
 function C(x,y,r,n){return `<circle class="zone" data-n="${n}" data-x="${x}" data-y="${y+3}" cx="${x}" cy="${y}" r="${r}"/>`}
 function P(d,n,x,y,tr){return `<path class="zone" data-n="${n}" data-x="${x}" data-y="${y}" d="${d}" ${tr?`transform="${tr}"`:""}/>`}
-for(let r=0;r<8;r++)for(let c=0;c<11;c++){
-let x=c*40-(r%2)*20,y=r*36;
-s+=Poly([[x,y],[x+40,y],[x+40,y+36],[x,y+36]],pick((r+c)%2?fam1:fam2,r+2*c+3));
+function Poly(pts,n){
  let x=pts.reduce((a,p)=>a+p[0],0)/pts.length,y=pts.reduce((a,p)=>a+p[1],0)/pts.length;
  return P("M"+pts.map(p=>p.join(",")).join(" L")+" Z",n,x,y+3);
 }
